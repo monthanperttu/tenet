@@ -65,22 +65,30 @@ const deckY=(s,z)=>sheer(s)+.07*Math.min(1,beam(s)/.55)*(1-Math.min(1,(z/beam(s)
  for(let i=0;i<p.count;i++){const z=p.getX(i),y=p.getY(i);u.push((z+1.6)/3.2,y/1.0);p.setXYZ(i,X(rake(LOA,y))-.004,y,z)}g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.computeVertexNormals();
  add(G.hull,g,M('#fff',.4,0,{side:T.DoubleSide,map:tex(2048,640,(x,w,h)=>{x.fillStyle='#f5f5f7';x.fillRect(0,0,w,h);x.fillStyle='#131417';x.font='700 178px '+FONT;x.textAlign='center';x.textBaseline='middle';x.fillText('tenet',w/2,h*.525);const P=(z,y)=>[(z+1.6)/3.2*w,h-y*h];let q=P(.93,.56);x.fillStyle='#c9ccd0';x.beginPath();x.ellipse(q[0],q[1],78,40,0,0,7);x.fill();x.fillStyle='#e9eaec';x.beginPath();x.ellipse(q[0],q[1],62,27,0,0,7);x.fill();x.fillStyle='#17181b';x.fillRect(q[0]-13,q[1]-32,26,64);for(const[z,y,r]of[[-.98,.5,11],[-.72,.33,11],[-.64,.31,11],[-.55,.3,18]]){q=P(z,y);x.fillStyle='#b9bcc1';x.beginPath();x.arc(q[0],q[1],r+5,0,7);x.fill();x.fillStyle='#2a2b2f';x.beginPath();x.arc(q[0],q[1],r*.6,0,7);x.fill()}})}),'Transom')}
 // ---------- deck, coachroof, cockpit ----------
-const hb=curve([[2.15,0],[2.25,.27],[3,.56],[4,.78],[5,.92],[6,1],[7.07,1.02],[8.02,1.02]]);
-HB=hb;const roofY=curve([[2.15,1.27],[2.41,1.33],[3.27,1.486],[4.13,1.614],[4.63,1.657],[5.27,1.7],[6.13,1.714],[7.07,1.7]]);
+// Coachroof read from the owner's photos: a narrow ramp with low dark sides runs back to s 4.85, then flares out to the wide aft box.
+// The window is the panel across that flare, so it faces forward, outward and up.
+const WB=4.85,BB=5.6,WT=4.95,BT=5.73,zi=curve([[2.15,0],[2.3,.17],[3,.42],[4,.57],[4.85,.66]]),hbx=curve([[5.6,1],[6,1.005],[7.07,1.02],[8.02,1.02]]),hb=s=>s<=WB?zi(s):s>=BB?hbx(s):zi(WB)+(1-zi(WB))*(s-WB)/(BB-WB);
+HB=curve([[2.15,0],[2.25,.27],[3,.56],[4,.78],[5,.92],[6,1],[7.07,1.02],[8.02,1.02]]);const roofY=curve([[2.15,1.27],[2.41,1.33],[3.27,1.486],[4.13,1.614],[4.63,1.657],[5.27,1.7],[6.13,1.714],[7.07,1.7]]);
 const well=curve([[7.07,.8],[7.98,.8],[8.12,.94],[9.2,.97],[9.4,1.2],[LOA,1.2]]),floor=s=>.64-.02*(s-7);
-seatY=(s,z)=>{z=Math.abs(z);if(s>7.07&&z<well(s))return s<8.13&&z>.46?1:floor(s)+.02;if(s>2.2&&s<7.07&&z<hb(s))return roofY(s)-.05*(z/(hb(s)*.73))**2;return deckY(s,z)};const A1=[...st.filter(s=>s<2.1),2.15],A2=range(2.15,8.02,44),A3=range(8.02,LOA,46),up=(a,s,y,z,sd)=>a.push(V(rake(s,y),y,z*sd));
+seatY=(s,z)=>{z=Math.abs(z);if(s>7.07&&z<well(s))return s<8.13&&z>.46?1:floor(s)+.02;if(s>2.2&&s<7.07&&z<hb(s))return roofY(s)-.05*(z/(hb(s)*.73))**2;return deckY(s,z)};const A1=[...st.filter(s=>s<2.1),2.15],A2=[...range(2.15,WB,22),...range(WB,BB,6).slice(1),...range(BB,8.02,18).slice(1)],A3=range(8.02,LOA,46),up=(a,s,y,z,sd)=>a.push(V(rake(s,y),y,z*sd));
 for(const sd of[-1,1]){const fl=sd>0,strip=(ss,f)=>grid(ss.map(s=>{const r=[];for(const[y,z]of f(s))up(r,s,y,z,sd);return r}),null,fl),
  dk=(s,a)=>range(0,1,8).map(t=>{const z=beam(s)*(1-t)+a*t;return[deckY(s,z),z]});
  add(G.deck,strip(A1,s=>dk(s,0)),mDeck,'Foredeck');add(G.deck,strip(A2,s=>dk(s,hb(s))),mDeck,'Side deck');add(G.deck,strip(A3,s=>dk(s,well(s))),mDeck,'Aft deck');
- const R=range(2.15,7.07,40),kn=s=>{const d=deckY(s,hb(s));return d+.58*(roofY(s)-d)};
- const band=tex(2048,128,(x,w,h)=>{const L=5.0,q=s=>{const t=(s-2.15)/4.92;return(sd<0?t:1-t)*w},r=(c,a,b)=>{x.fillStyle=c;x.fillRect(Math.min(q(a),q(b)),0,Math.abs(q(b)-q(a)),h)};r('#f3f3f4',2.1,7.1);x.fillStyle='#121316';x.beginPath();x.moveTo(q(3.3),h);x.lineTo(q(4.3),0);x.lineTo(q(7.1),0);x.lineTo(q(7.1),h);x.fill();
-  r('#f3f3f4',5.95,7.1);x.fillStyle='#121316';x.fillRect(Math.min(q(5.9),q(7.1)),0,Math.abs(q(7.1)-q(5.9)),h*.72);x.fillRect(Math.min(q(5.9),q(7.1)),h*.85,Math.abs(q(7.1)-q(5.9)),h*.15);x.fillStyle='#3a3f4c';x.beginPath();x.moveTo(q(4.95),h*.95);x.lineTo(q(5.05),h*.12);x.lineTo(q(5.72),h*.05);x.lineTo(q(5.95),h*.95);x.fill();
-  x.fillStyle='#fff';x.font='500 23px '+FONT;x.textAlign='center';['dka.io','thenorthalliance.com','@tenetsailracing'].forEach((t,i)=>x.fillText(t,q(6.55),30+i*26))});
- const bandUV=v=>{const s=5.2-v.x,t=(s-2.15)/4.92,d=deckY(s,hb(s)),k=kn(s);return[sd<0?t:1-t,Math.max(0,Math.min(1,(v.y-d)/Math.max(.001,k-d)))]};
- const cs=(f,uv)=>grid(R.map(s=>{const r=[];for(const[y,z]of f(s))up(r,s,y,z,sd);return r}),uv,fl);
- add(G.deck,cs(s=>range(0,1,3).map(t=>[deckY(s,hb(s))*(1-t)+kn(s)*t,hb(s)*(1-.07*t)]),bandUV),M('#fff',.35,0,{map:band,side:T.DoubleSide}),'Coachroof side');
- add(G.deck,cs(s=>range(0,1,3).map(t=>[kn(s)*(1-t)+(roofY(s)-.05*Math.min(1,(s-2.15)*2))*t,hb(s)*(.93-.2*t)])),mWhite,'Coachroof shoulder');
- add(G.deck,cs(s=>range(0,1,6).map(t=>[roofY(s)-.05*Math.min(1,(s-2.15)*2)*(1-t)**2,hb(s)*.73*(1-t)])),mDeck,'Coachroof top');
+ const kn=s=>{const d=deckY(s,hb(s));return d+.58*(roofY(s)-d)},ye=s=>{const d=deckY(s,zi(s));return d+.8*Math.max(0,roofY(s)-d)},mix=(a,b,t)=>a+(b-a)*t;
+ // roof edge: ramp, across the top of the window, then the box
+ const FT=[WT,ye(WT),zi(WT)*.72],BK=[BT,roofY(BT)-.05,hb(BT)*.73],edge=s=>s<=WT?[ye(s),zi(s)*.72]:s>=BT?[roofY(s)-.05,hb(s)*.73]:[1,2].map(k=>mix(FT[k],BK[k],(s-WT)/(BT-WT)));
+ const face=(n,m,f,uv,mat,name)=>add(G.deck,grid(range(0,1,n).map(a=>{const q=[];for(let k=0;k<=m;k++){const[x,y,z]=f(a,k/m);up(q,x,y,z,sd)}return q}),uv,fl),mat,name);
+ face(26,3,(a,t)=>{const x=mix(2.15,mix(WB,WT,t),a);return[x,mix(deckY(x,zi(x)),ye(x),t),zi(x)*(1-.28*t)]},null,M('#0e0f12',.8,0,{side:T.DoubleSide}),'Coachroof forward side');
+ add(G.deck,strip([...range(2.15,WT,22),...range(WT,BT,6).slice(1),...range(BT,7.07,12).slice(1)],s=>{const[y,z]=edge(s),c=Math.max(y,roofY(s));return range(0,1,8).map(t=>[y+(c-y)*(1-(1-t)**2),z*(1-t)])}),mDeck,'Coachroof top');
+ const band=tex(1024,256,(x,w,h)=>{const q=s=>{const t=(s-5.5)/1.6;return(sd<0?t:1-t)*w};x.fillStyle='#f3f3f4';x.fillRect(0,0,w,h);x.fillStyle='#121316';x.beginPath();x.moveTo(q(5.5),h);x.lineTo(q(5.5),0);x.lineTo(q(6.74),0);x.lineTo(q(6.82),h);x.fill();
+  x.fillStyle='#fff';x.font='500 37px '+FONT;x.textAlign='left';const X0=Math.min(q(6.2),q(6.75));['dka.io','thenorthalliance.com','@tenetsailracing'].forEach((t,i)=>x.fillText(t,X0-20,88+i*48))});
+ const sideS=(a,t)=>mix(mix(BB,BT-.03,t),7.07,a);
+ face(12,3,(a,t)=>{const x=sideS(a,t);return[x,mix(deckY(x,hb(x)),kn(x),t),hbx(x)*(1-.1*t)]},(v,a,t)=>{const q=(5.2-v.x-5.5)/1.6;return[sd<0?q:1-q,t]},M('#fff',.35,0,{map:band,side:T.DoubleSide}),'Coachroof box side');
+ face(12,3,(a,t)=>{const x=mix(mix(BT-.03,BT,t),7.07,a);return[x,mix(kn(x),roofY(x)-.05,t),mix(hbx(x)*.9,hb(x)*.73,t)]},null,mWhite,'Coachroof shoulder');
+ // window: dark frame with a glazed pane set in it
+ {const P=[FT,BK,[BT-.03,kn(BT-.03),hbx(BT-.03)*.9],[BB,deckY(BB,1),1],[WB,deckY(WB,zi(WB)),zi(WB)]].map(q=>V(q[0],q[1],q[2]*sd)),C=P.reduce((a,p)=>a.add(p),new T.Vector3()).multiplyScalar(1/5),N=P[1].clone().sub(P[4]).cross(P[3].clone().sub(P[4])).normalize();if(N.y<0)N.negate();
+  const fan=(q,o,m,n)=>{const v=[];q.forEach((p,i)=>{const b=q[(i+1)%q.length];v.push(C,sd>0?b:p,sd>0?p:b)});const g=new T.BufferGeometry().setFromPoints(v.map(p=>p.clone().addScaledVector(N,o)));g.computeVertexNormals();return add(G.deck,g,m,n)};
+  fan(P,0,M('#0e0f12',.6,0,{side:T.DoubleSide}),'Window frame');let q=P.map(p=>C.clone().lerp(p,.86));for(let k=0;k<3;k++)q=q.flatMap((p,i)=>{const b=q[(i+1)%q.length],f=k?.25:.12;return[p.clone().lerp(b,f),p.clone().lerp(b,1-f)]});fan(q,.012,M('#26314a',.1,.3,{side:T.DoubleSide}),'Coachroof window')}
  // coaming beside the cockpit
  const C=range(7.07,8.02,14),ct=s=>deckY(s,1.02)+.27*Math.sqrt(Math.max(.002,1-((s-7.07)/.95)**8));
  add(G.deck,strip(C,s=>[[deckY(s,1.02),1.02],[ct(s),.98]]),mWhite,'Coaming');add(G.deck,strip(C,s=>[[ct(s),.98],[ct(s),well(s)]]),mWhite,'Coaming top');add(G.deck,strip(C,s=>[[ct(s),well(s)],[floor(s),well(s)-.03]]),mWhite,'Coaming inside');
@@ -97,11 +105,11 @@ for(const sd of[-1,1]){const fl=sd>0,strip=(ss,f)=>grid(ss.map(s=>{const r=[];fo
  for(const[s,z,y,k]of[[6.72,.6,1.685,.85],[7.66,.89,ct(7.66),1]])for(const[a,b,h,q]of[[.082,.088,.055,.027],[.056,.062,.09,.1],[.078,.07,.045,.167]]){const w=add(G.gear,new T.CylinderGeometry(a*k,b*k,h*k,26),mWinch,'Winch');w.position.copy(V(s,y+q*k,z*sd))}
  for(let i=0;i<6;i++)box(G.gear,5.95,1.735,(.24+i*.045)*sd,.21,.07,.035,mBlack,'Clutch');
  for(let i=0;i<5;i++)tube(G.gear,[V(4.35,1.65,(.12+.02*i)*sd),V(5.0,1.7,(.24+.05*i)*sd),V(6.4,1.725,(.25+.05*i)*sd)],.006,i%2?mRope:mGrey,'Halyard');
- box(G.gear,5.35,1.29,.0+1.07*sd,1.1,.025,.03,mBlack,'Jib track');
+ tube(G.gear,[V(4.05,deckY(4.05,1.14)+.02,1.14*sd),V(4.7,deckY(4.7,.82)+.02,.82*sd)],.014,mBlack,'Jib track');box(G.gear,4.5,deckY(4.5,.92)+.05,.92*sd,.07,.06,.07,mBlack,'Jib car');
  box(G.gear,7.085,1.36,.6*sd,.02,.15,.2,mBlack,'nke Multigraphic');
- {const hz=s=>hb(s)*.8,hy=s=>kn(s)*.42+(roofY(s)-.05)*.58;tube(G.gear,[V(5.5,hy(5.5),hz(5.5)*sd),V(5.54,hy(5.54)+.06,hz(5.54)*sd),V(6.86,hy(6.86)+.06,hz(6.86)*sd),V(6.9,hy(6.9),hz(6.9)*sd)],.012,mSteel,'Handrail')}}
+ {const hz=s=>hb(s)*.8,hy=s=>kn(s)*.42+(roofY(s)-.05)*.58;tube(G.gear,[V(5.95,hy(5.95),hz(5.95)*sd),V(5.99,hy(5.99)+.06,hz(5.99)*sd),V(6.86,hy(6.86)+.06,hz(6.86)*sd),V(6.9,hy(6.9),hz(6.9)*sd)],.012,mSteel,'Handrail')}}
 {const sh=new T.Shape([[-1.0,1.05],[-.95,1.45],[-.745,1.65],[0,1.7],[.745,1.65],[.95,1.45],[1.0,1.05],[.77,.64],[-.77,.64]].map(p=>new T.Vector2(...p))),m=add(G.deck,new T.ShapeGeometry(sh),mWhite,'Bulkhead');m.rotation.y=Math.PI/2;m.position.x=X(7.07)}
-box(G.gear,7.08,1.2,0,.02,.82,.62,mGlass,'Companionway');box(G.gear,6.72,1.72,0,.72,.05,.66,mWhite,'Companion hatch');box(G.gear,2.62,1.385,0,.5,.03,.5,mGlass,'Fore hatch').rotation.z=-.17;
+box(G.gear,7.08,1.2,0,.02,.82,.62,mGlass,'Companionway');box(G.gear,6.72,1.72,0,.72,.05,.66,mWhite,'Companion hatch');box(G.gear,3.02,roofY(3.02)+.012,0,.46,.03,.46,mGlass,'Fore hatch').rotation.z=-.18;
 // traveller, tiller
 box(G.gear,9.45,.66,0,.05,.05,2.2,mBlack,'Mainsheet traveller');box(G.gear,9.45,.71,0,.1,.06,.16,mBlack,'Traveller car');
 tube(G.gear,[V(9.95,.66,0),V(9.6,.78,0),V(9.15,1.02,0),V(8.7,1.14,0),V(8.3,1.17,0)],.028,mBlack,'Tiller',false,.5);tube(G.gear,[V(9.98,.68,-.95),V(9.98,.68,.95)],.014,mSteel,'Rudder link bar');
@@ -192,7 +200,7 @@ const HS=[0,.25,.5,.75,.875,1];
  MAIN.M2R1=cut(MAIN.M2,12.38,1,'M2, first reef',{P:11.38});MAIN.M2R2=cut(MAIN.M2,12.38,4.952,'M2, second reef',{P:7.428});
  const j2=cut(JIB.J2B,11.58,1.2,'J2 (B), reefed',{l:10.38}),j3=cut(JIB.J3A,10.69,1.2,'J3, reefed',{l:9.49}),o={...JIB};for(const k in JIB)delete JIB[k];for(const k in o){JIB[k]=o[k];if(k==='J2B')JIB.J2R=j2;if(k==='J3A')JIB.J3R=j3}
  const a3=FLY.A3A,t0=1.1/14.85,g=t=>a3.f*(1-t)*(1-2*t)+4*a3.h*t*(1-t),k=1-t0,f=g(t0),h=g(t0+k/2),p={...FLY};for(const q in FLY)delete FLY[q];for(const q in p){FLY[q]=p[q];if(q==='A3A')FLY.A3R={...a3,n:'A3, reefed, fractional',frac:1,cut:1.1,f,h,u:a3.u*k,e:a3.e*k,a:(a3.u+a3.e)/2*k*(f+4*h)/6};if(q==='A2B')FLY.A2S={...p.A2B,n:'A2 + staysail',plus:1,a:122.75}}}
-const PRE={Upwind:['M2','J2B','',20,14],Reaching:['M2','','C65A',15,10],Downwind:['M2','','A2B',3,12],Heavy:['M2R1','J3A','',21,26],Storm:['','STO','',20,35],'No sails':['','','',0,14]};
+const PRE={Upwind:['M2','J2B','',20,14],Reaching:['M2','','C65A',15,10],Downwind:['M2','','A2B',3,12],Heavy:['M2R1','J3A','',21,26],Storm:['M2R2','STO','',20,35],'No sails':['','','',0,14]};
 let S={main:'M2',jib:'J2B',fly:''},lee=-1,mode='sail',heel=18,texS={};
 const NR=26,NC=16,cam8=c=>Math.pow(c,.8)*(1-c)*1.95;
 function sailMat(key,col,num){if(texS[key])return texS[key];const dark=col==='#24262c',mk=port=>tex(1024,2048,(x,w,h)=>{x.fillStyle=col;x.fillRect(0,0,w,h);x.strokeStyle=dark?'rgba(255,255,255,.05)':'rgba(0,0,0,.018)';x.lineWidth=2;for(let y=0;y<h;y+=26){x.beginPath();x.moveTo(0,y);x.lineTo(w,y+18);x.stroke()}
@@ -233,7 +241,7 @@ function setSails(){while(G.sails.children.length){const o=G.sails.children[0];o
  const sh=(a,b,r=.007,m=mRope)=>tube(G.sails,[a,b],r,m,'Sheet');sh(g0.clone().addScaledVector(dir,4.35),V(9.45,.74,boom>10?lee*.7:0),.014);
  if(S.main){const q=MAIN[S.main],wf=W(q.w),rows=[];for(let i=0;i<=NR+8;i++){const t=i/(NR+8),y=by+q.P*t,w=wf(t),al=ba+rad((spin?16:9)*t),d=new T.Vector3(-Math.cos(al),0,lee*Math.sin(al)),no=new T.Vector3(Math.sin(al),0,lee*Math.cos(al)),L=V(ms(y)+.09,y,0),r=[];for(let k=0;k<=NC;k++){const c=k/NC;r.push(L.clone().addScaledVector(d,w*c).addScaledVector(no,w*cam8(c)*(.03+.09*Math.min(1,t*4))))}rows.push(r)}putSail(rows,'main','#24262c','','Mainsail');if(q.cut){const e=rows[0][NC],o=rows[0][0],R=q.cut>2?.12:.07,m=M('#24262c',.8),n=9;add(G.sails,new T.TubeGeometry(new T.CatmullRomCurve3(range(0,1,n).map(t=>o.clone().lerp(e,t*.97+.01).add(new T.Vector3(0,.02+.012*(Math.round(t*n)%2),lee*.03)))),40,R,10),m,'Reefed cloth');sh(e,g0.clone().addScaledVector(dir,4.45),.006)}}
  const stay0=V(.1,1.22,0),stay1=V(ms(13.94)-.08,13.94,0),sd=stay1.clone().sub(stay0).normalize();
- if(j){const c=lineSail(j,stay0.clone().addScaledVector(sd,.1+(j.up||0)),sd,10,8,.12,S.jib==='STO'?'storm':'jib'+(j.b?'b':''),j.n);sh(c,V(5.2,1.33,lee*1.07))}
+ if(j){const c=lineSail(j,stay0.clone().addScaledVector(sd,.1+(j.up||0)),sd,10,8,.12,S.jib==='STO'?'storm':'jib'+(j.b?'b':''),j.n);sh(c,V(4.5,1.28,lee*.92))}
  // bowsprit slides out for the flying sails, starboard of the stem
  const out=f&&!f.ss,tipS=out?-1.37:-.12;tube(G.sails,[V(.6,1.1,.26),V(tipS,1.1,.26)],.058,mBlack,'Bowsprit');if(out)tube(G.sails,[V(tipS+.05,1.06,.26),V(.03,.5,0)],.005,mSteel,'Bobstay');
  const head=f&&f.frac?V(ms(14.05)-.12,14.05,0):V(ms(15.1)-.12,15.1,0);
@@ -363,9 +371,9 @@ const COMP=[['Service battery','eng',6.25,-.1,.06,.34,.23,.21,'p','Lithium, 140 
 ['Freshwater pump','sal',5.5,.08,-.85,.18,.11,.11,'l','Under the pentry sink, port.'],
 ['Main battery switch','port',6.62,.32,-.36,.09,.09,.05,'p','By the stairs. Between the service battery and the switchboard.'],
 ['Separate / joined switch','port',6.8,.32,-.36,.09,.09,.05,'p','Beside the main switch. Joins or separates the two batteries.'],
-['Solar panel socket','port',7.75,.93,-1.05,.05,.05,.04,'c','High up, almost at roof level.'],
-['Solar regulator','port',7.75,.66,-1.12,.12,.1,.05,'c','Victron, between the solar socket and the service battery.'],
-['nke pad','port',8.1,.68,-1.12,.12,.12,.04,'n','Wired to the Topline bus.'],
+['Solar panel socket','port',7.75,.54,-.3,.05,.05,.04,'c','Close to the centreline, high up, almost at roof level.'],
+['Solar regulator','port',7.75,.38,-.32,.12,.1,.05,'c','Victron, close to the centreline. Sits between the solar socket and the service battery.'],
+['nke pad','port',8.1,.42,-.3,.12,.12,.04,'n','Close to the centreline. Wired to the Topline bus.'],
 ['Heater air outlet','port',9.24,.5,-.72,.03,.12,.12,'l','On the aft bulkhead.'],
 ['Shore charger','stb',7.62,.7,1.18,.2,.16,.08,'c','Charges both batteries.'],
 ['230 V box with RCD','stb',7.92,.7,1.18,.14,.16,.08,'s','Between the shore socket and the charger.'],
@@ -394,11 +402,11 @@ function wiring(){const top=[4.85,15.2,0],mb=[4.1,1.6,0],pb=[4.09,-.3,0],uf=[3.8
  ['supply',[SB,[5.0,.2,1.15],b2,bk,uf,pb,mb,[4.3,5.4,0],[4.55,9.8,0],top]],['supply',[uf,[3.72,-.24,.28]]],['supply',[SB,[5.0,.88,1.32],[4.75,.9,1.27],[3.95,.9,1.17],[3.15,.9,1.03],[2.93,.98,.92],[2.78,1.16,.45],[2.62,1.26,.06]]],
  ['supply',[SB,N2,N1,N0,F,E,[7.3,-.06,.45],[7.55,.3,.8],[8.7,.45,.98],[9,.68,1.0]]],['supply',[[9,.66,1],[9.3,.44,.8],[9.72,.44,.45]]],
  ['supply',[[6.3,-.02,-.02],[6.9,-.12,-.4],[7.5,.25,-.75],[9.2,.3,-.85],[9.43,.36,-.78]]],['supply',[F,[5.78,-.27,.03]]],['supply',[SB,[5.02,.85,1.35],[4.8,.86,1.31]]],['supply',[SB,[5.08,1.0,1.26],[4.98,1.3,.86],[4.92,1.56,.4],[4.9,1.62,0],[4.92,1.56,-.4],[4.96,1.3,-.86],[4.9,1.0,-1.22],[4.8,.86,-1.31]]],['supply',[[5.5,.05,-.82],[5.72,-.18,-.5],[6.1,-.24,-.2],E]],
- ['charge',[[7.62,.64,1.16],[7.5,.25,.9],[7.1,-.06,.42],[6.4,-.1,.18],[6.27,0,.1]]],['charge',[[6.4,-.1,.18],[6.2,.03,-.08],[6.08,-.06,-.19]]],['charge',[[8.3,.5,1.02],[7.8,.3,.95],[7.5,.25,.9]]],['charge',[[7.75,.93,-1.05],[7.75,.7,-1.12]]],['charge',[[7.75,.62,-1.1],[7.45,.22,-.7],[6.9,-.08,-.36],[6.3,-.02,.02]]],['charge',[[6.62,.12,.15],[6.42,.06,.12],[6.28,.02,.08]]],
+ ['charge',[[7.62,.64,1.16],[7.5,.25,.9],[7.1,-.06,.42],[6.4,-.1,.18],[6.27,0,.1]]],['charge',[[6.4,-.1,.18],[6.2,.03,-.08],[6.08,-.06,-.19]]],['charge',[[8.3,.5,1.02],[7.8,.3,.95],[7.5,.25,.9]]],['charge',[[7.75,.54,-.3],[7.75,.42,-.32]]],['charge',[[7.75,.34,-.32],[7.4,.1,-.35],[6.9,-.08,-.35],[6.3,-.02,.02]]],['charge',[[6.62,.12,.15],[6.42,.06,.12],[6.28,.02,.08]]],
  ['shore',[[9.02,.84,.97],[8.8,1.0,1.12],[8.2,.98,1.2],[7.92,.76,1.18]]],['shore',[[7.88,.68,1.2],[7.68,.68,1.2]]],
  ['data',[[4.62,15.3,0],...mast,bk,b2,[5.0,.25,1.18],[5.35,.6,1.36],JB]],['data',[[4.22,1.98,0],[4.13,1.68,0],mb]],['data',[bk,[3.05,.06,.64]]],['data',[bk,[3.82,.03,.72]]],['data',[uf,[3.72,-.22,.1]]],
  ['data',[JB,[5.5,.45,1.3],N1,N0,F,E,[7.3,-.06,.5],[7.55,.32,.84],[8.7,.48,1.0],[8.95,.7,1.0]]],['data',[[8.7,.48,1.0],[8.82,.84,1.02]]],['data',[[8.95,.68,1],[9.3,.46,.7],[9.72,.44,.0],[9.86,.42,-.22]]],['data',[[9.1,.6,1.1],[9.6,.8,1.32],[10.08,1,1.42],[10.1,1.62,1.42]]],
- ['data',[E,[6.95,-.1,-.36],[7.5,.28,-.78],[7.95,.5,-1.08],[8.1,.66,-1.12]]],['data',[[7.07,1.36,-.6],[6.98,1.53,-.55],[6.9,1.62,-.25],[6.88,1.63,.25],[6.85,1.52,.62],[6.65,1.24,.93],[6.35,1.03,1.24],[6.05,.93,1.36],JB]],['data',[[7.07,1.36,.6],[6.95,1.5,.6],[6.85,1.52,.62]]],['data',[[8.55,.8,-.96],[8.95,.55,-1.12],[9.4,.2,-.8],[9.42,.17,0],[9.32,.17,.3],[8.95,.08,.14],[8.2,-.1,.08],[7.3,-.2,.1],E,F,N0,N1,[5.45,.45,1.3],[5.52,.8,1.31]]],
+ ['data',[E,[6.95,-.1,-.36],[7.5,.14,-.36],[7.95,.32,-.33],[8.1,.42,-.3]]],['data',[[7.07,1.36,-.6],[6.98,1.53,-.55],[6.9,1.62,-.25],[6.88,1.63,.25],[6.85,1.52,.62],[6.65,1.24,.93],[6.35,1.03,1.24],[6.05,.93,1.36],JB]],['data',[[7.07,1.36,.6],[6.95,1.5,.6],[6.85,1.52,.62]]],['data',[[8.55,.8,-.96],[8.95,.55,-1.12],[9.4,.2,-.8],[9.42,.17,0],[9.32,.17,.3],[8.95,.08,.14],[8.2,-.1,.08],[7.3,-.2,.1],E,F,N0,N1,[5.45,.45,1.3],[5.52,.8,1.31]]],
  ['ant',[[5.0,15.25,0],...mast,bk,b2,[5.0,.25,1.2],[5.3,.55,1.36],[5.68,.72,1.38]]]];
  const off={supply:[0,0],charge:[.0,-.035],data:[.035,.012],ant:[.03,.05],shore:[.02,0]};
  for(const k in KIND){WM[k]=M(KIND[k][1],.5,0,{emissive:KIND[k][1],emissiveIntensity:.3,transparent:true});WR[k]=new T.Group();G.wire.add(WR[k])}
@@ -422,7 +430,7 @@ let NA=null,NS=-1;
 // name, need, place, note, s, y, z, model, label height
 const SAFE=()=>{const P=ITEMS[5][3],Q=ITEMS[6][3];return[
 ['Jonbuoy, danbuoy and horseshoe','mob','Stern rail, port corner','Glo Lite 2-in-1, inflatable, in its white case. Has a light, whistle and flag.',10.23,1.27,-1.2,'jon'],
-['Baltic Lifesaver, inflatable ring','mob','Cockpit side wall, starboard','Yellow, rugby-ball shaped case. Inflates by itself in the water.',8.6,.85,.885,'baltic'],
+['Baltic Lifesaver, inflatable ring','mob','Cockpit side wall, starboard','Yellow, rugby-ball shaped case. Inflates by itself in the water.',8.9,.85,.885,'baltic'],
 ['Rescue sling','mob','Port pushpit','For getting the person back on board.',9.88,1.36,-1.53,'sling'],
 ['Throwline','mob','Starboard pushpit','',10.12,1.32,1.12,'throw'],
 ['Rescue knife','mob','Under the tiller','',8.82,1.045,0,'knife'],
@@ -460,7 +468,7 @@ const SAFE=()=>{const P=ITEMS[5][3],Q=ITEMS[6][3];return[
 ['Tool bag','gear','Centreline, just forward of the mast','Flares, emergency navigation lights, backup VHF antenna, radar reflector, bolt cutters, foghorn, hand compass, day shapes and engine spares.',3.35,-.05,0,'tools'],
 ['Emergency tiller','gear','Lazarette floor, forward of the liferaft','Tied down, lying sideways.',9.55,.13,0,'etiller'],
 ['Boat hook','gear','Lazarette, next to the emergency tiller','',9.43,.12,0,'hook'],
-['Storm jib','gear','Bow cabin','',2.0,.44,0,'sbag'],
+['Storm jib','gear','Bow cabin','In its blue North Sails bag.',2.0,.44,0,'sbag'],
 ['Storm beds','gear','Both saloon berths','Lee cloths.',3.95,.42,0,'beds'],
 ['Coiled lines','gear','Starboard rear cabin','Hanging from the 50 cm dyneema line on the inside of the coachroof.',6.83,1.33,.86,'ropes']]};
 let SF=[],HB=()=>0;
@@ -505,7 +513,14 @@ function safety(){SF=SAFE();const g0=G.safe;
   yb(){B(.12,.05,.09,'#f0a81c');B(.07,.052,.045,'#17181b')},
   etiller(){Cy(.02,.02,1.1,'#d5dae2',0,0,0,H);Cy(.032,.032,.12,'#17181b',0,0,.55,H);for(const w of[-.3,.3])To(.03,.009,'#e2572b',6.3,0,0,w)},
   hook(){Cy(.013,.013,1.5,'#8f9bb5',0,0,0,H);To(.045,.011,'#17181b',3.6,-.03,0,-.77,0,H)},
-  sbag(){put(new T.CapsuleGeometry(.12,.5,8,20),'#ee6a1c',0,0,0,0,0,H);To(.123,.01,'#17181b',6.3,0,0,0,0,H)},
+  sbag(){const pf=[[0,-.36],[.07,-.358],[.112,-.335],[.13,-.29],[.136,-.2],[.14,-.05],[.137,.1],[.126,.2],[.098,.265],[.05,.3],[.03,.318],[.04,.34],[.068,.375],[.06,.38],[0,.33]].map(p=>new T.Vector2(...p)),q=new T.SplineCurve(pf).getPoints(90),geo=new T.LatheGeometry(q,64),P=geo.attributes.position,uv=geo.attributes.uv;
+   // soft cloth: lies flat underneath, sags in the middle, with folds that run into the drawstring
+   for(let k=0;k<P.count;k++){const y=P.getY(k),a=Math.atan2(P.getX(k),P.getZ(k)),R=Math.hypot(P.getX(k),P.getZ(k)),n=Math.max(0,Math.min(1,(y-.12)/.18)),f=1+n*.11*Math.sin(a*11)+.022*Math.sin(a*3+y*17)+.016*Math.sin(a*5-y*31);let u=R*Math.sin(a)*f*(.86-.05*Math.cos(y*9)),w=R*Math.cos(a)*f*1.16;u=u<-.085?-.085+(u+.085)*.15:u;P.setX(k,u);P.setZ(k,w);uv.setY(k,(y+.36)/.74)}geo.computeVertexNormals();
+   const t=tex(1024,1024,(x,W,h)=>{x.fillStyle='#0d3f9c';x.fillRect(0,0,W,h);x.strokeStyle='rgba(5,20,60,.55)';x.lineWidth=5;for(const v of[.09,.8]){x.beginPath();x.moveTo(0,(1-v)*h);x.lineTo(W,(1-v)*h);x.stroke()}
+    x.fillStyle='#14161b';for(const v of[.26,.66])x.fillRect(0,(1-v)*h-16,W,32);x.fillStyle='#e9ecf2';x.fillRect(0,(1-.9)*h-9,W,18);
+    x.textAlign='center';x.textBaseline='middle';x.font='700 54px '+FONT;for(const[u,a]of[[.075,1],[.425,-1]]){x.save();x.translate(u*W,(1-.46)*h);x.rotate(a*Math.PI/2);x.fillStyle='#f3f4f6';x.fillRect(-172,-44,344,88);x.fillStyle='#0d3f9c';x.fillText('STORM JIB',0,3);x.restore()}});
+   const m=M('#ffffff',.85,0,{map:t,side:T.DoubleSide,transparent:true});c.m.push(m);m.userData.glow='#0d3f9c';const o=new T.Mesh(geo,m);o.rotation.z=H;o.userData.f=i;o.renderOrder=11;g.add(o);
+   Ln([[.167,.105,0],[.12,.165,.02],[-.07,.165,.02],[-.128,.115,0]],.009,'#17181b')},
   beds(){for(const sd of[-1,1]){B(1.5,.36,.012,'#8d96ad',0,0,.57*sd);for(const x of[-.7,.7])Ln([[x,.18,.57*sd],[x*.98,.62,.68*sd]],.007,'#66718c')}},
   ropes(){Ln([[-.25,.17,0],[.25,.17,0]],.007,'#8f9bb5');
    // each coil: long loops gathered by wraps, an eye over the line, 50 cm from the line to the bottom
@@ -521,7 +536,7 @@ function safety(){SF=SAFE();const g0=G.safe;
  $('nl').onclick=e=>{const b=e.target.closest('button');if(b){const i=+b.dataset.f;pickS(SF[i][1],i===NS?-1:i,SF[i][1]!==NA)}};
  let dn=null;const el=ren.domElement,ray=new T.Raycaster();el.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);el.addEventListener('pointerup',e=>{if(mode!=='safe'||!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;const b=el.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);const h=ray.intersectObjects(G.safe.children,true).find(q=>q.object.userData.f!=null&&(!NA||SF[q.object.userData.f][1]===NA))||ray.intersectObjects(G.safe.children,true).find(q=>q.object.userData.f!=null);if(h){const i=h.object.userData.f;pickS(SF[i][1],i,false)}})}
 function pickS(a,i,move){NA=a;NS=i;for(const k of['all',...Object.keys(NEED)])$('na-'+k).setAttribute('aria-pressed',k===(a||'all'));
- SF.forEach((c,j)=>c.m.forEach(m=>{const off=a&&c[1]!==a||i>=0&&j!==i;m.opacity=a&&c[1]!==a?.1:off?.45:1;m.depthWrite=m.opacity===1;m.emissive.copy(m.color);m.emissiveIntensity=j===i?.45:.12}));
+ SF.forEach((c,j)=>c.m.forEach(m=>{const off=a&&c[1]!==a||i>=0&&j!==i;m.opacity=a&&c[1]!==a?.1:off?.45:1;m.depthWrite=m.opacity===1;m.emissive.set(m.userData.glow||m.color);m.emissiveIntensity=j===i?.45:.12}));
  $('nl').innerHTML=Object.entries(NEED).filter(([k])=>!a||k===a).map(([k,v])=>`<h3>${v[0]}</h3>`+SF.map((c,j)=>c[1]===k?`<button id="nf${j}" data-f="${j}" aria-pressed="${j===i}">${c[0]}<small>${c[2]}${c[3]?'. '+c[3]:''}</small></button>`:'').join('')).join('');
  labels();if(move)go(a?NEED[a][2]:HOME.safe)}
 let seatY=()=>1;
@@ -543,7 +558,7 @@ function init(){build();wiring();safety();windPanel();$('wait').remove();
  $('dims').innerHTML=[['Length overall','10.313 m'],['Maximum beam','3.232 m'],['Draft','1.991 m'],['Displacement','3,978 kg'],['Height above water','about 15.2 m'],['Mainsail P × E','12.380 × 4.370 m'],['Foretriangle I × J','12.785 × 3.920 m'],['Spinnaker hoist ISP','14.090 m'],['Bowsprit tack to mast','5.450 m'],['Freeboard forward','1.202 m'],['Freeboard aft','0.910 m'],['Righting moment','112.2 kg·m'],['Limit of positive stability','115.8°'],['Stability index','116.0']].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
  $('items').innerHTML=ITEMS.filter(i=>!/starboard/.test(i[0])).map(i=>`<dt>${i[0].replace(', port','')}${/ballast/.test(i[0])?', 2 × 300 L':', '+i[1].split(',').slice(0,2).join(',')}</dt><dd>${i[2].toFixed(2)} m</dd>`).join('');
  $('presets').onclick=e=>{const p=PRE[e.target.dataset.p];if(p){S={main:p[0],jib:p[1],fly:p[2]};heel=p[3];$('heel').value=heel;setSails();setWind(p[4],true);hold()}};
- for(const k of['main','jib','fly'])$('s-'+k).onchange=e=>{S[k]=e.target.value;if(k==='fly'&&S.fly==='JTA'&&!S.jib)S.jib='J2B';setSails();setWind(tws,true);hold()};
+ for(const k of['main','jib','fly'])$('s-'+k).onchange=e=>{S[k]=e.target.value;if(k==='fly'&&S.fly==='JTA'&&!S.jib)S.jib='J2B';if(k==='jib'&&S.jib==='STO')S.main='M2R2';setSails();setWind(tws,true);hold()};
  $('heel').oninput=e=>{heel=+e.target.value;windView()};$('tack').onclick=()=>{lee=-lee;setSails();windView()};$('views').onclick=e=>{const v=VIEW[e.target.dataset.v];if(v)go(v)};$('tabs').onclick=e=>{if(e.target.dataset.t)setMode(e.target.dataset.t)};
 ctl.addEventListener('start',()=>fly=null);
  theme();const size=()=>{const w=stage.clientWidth,h=stage.clientHeight;ren.setSize(w,h);cam.aspect=w/h;cam.fov=32;frame();cam.updateProjectionMatrix()};const ro=new ResizeObserver(()=>{size();labels()});ro.observe(stage);size();setSails();waves(0);setMode('sail',true);setWind(tws,true);boat.rotation.x=lee*rad(heel);
