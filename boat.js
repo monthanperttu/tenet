@@ -209,9 +209,9 @@ function sailMat(key,col,num){if(texS[key])return texS[key];const dark=col==='#2
   });
  const m=(side,port)=>M('#fff',.75,0,{map:mk(port),side,transparent:col==='#f0f0f2',opacity:col==='#f0f0f2'?.94:1});return texS[key]=[m(T.FrontSide,true),m(T.BackSide,false)]}
 // downwind sails: shape and look read from the owner's sailing photos
-// ww, fw: how far the luff bows to windward and forward. cl, ml: how far the clew and mid leech stand to leeward of the centreline, turn: how much the section curves; foot to head
-const SPIN={A15:{k:'a15',ww:.88,fw:.42,cl:2.3,ml:3.7,lo:1.05,turn:[[0,2.35],[.4,1.85],[.8,2.1],[1,2.4]],foot:.55,col:'#3b4853',seam:'rgba(8,12,16,.6)',patch:'#14171b',corners:'htc',mark:'#c9dc4a'},
- A2:{k:'a2',ww:.8,fw:.5,cl:2.3,ml:3.8,lo:1.05,turn:[[0,2.35],[.4,1.95],[.8,2.15],[1,2.4]],foot:.55,col:'#24282e',seam:'rgba(190,200,215,.16)',patch:'#0d0f12',corners:'htc'},
+// ww, fw: how far the luff bows to windward and forward. rd: round luff and leech with the luff bow solved from its measured length. ck: clew height. cl, ml: how far the clew and mid leech stand to leeward of the centreline, turn: how much the section curves; foot to head
+const SPIN={A15:{k:'a15',rd:1,ck:.56,ww:.7,fw:.72,cl:2.4,ml:4,lo:1.05,turn:[[0,2.1],[.4,1.6],[.8,1.8],[1,2.2]],foot:.75,col:'#3b4853',seam:'rgba(8,12,16,.6)',patch:'#14171b',corners:'htc',mark:'#c9dc4a'},
+ A2:{k:'a2',rd:1,ck:.6,ww:.55,fw:.84,cl:2.2,ml:3.25,lo:1.05,turn:[[0,2.1],[.4,1.6],[.8,1.8],[1,2.2]],foot:.8,col:'#24282e',seam:'rgba(190,200,215,.16)',patch:'#0d0f12',corners:'htc'},
  A5:{k:'a5',ww:.75,fw:.55,cl:2.4,ml:3.8,lo:1.05,turn:[[0,2.35],[.35,2.05],[.75,2.05],[1,2.2]],foot:.7,col:'#d3d7dd',seam:'rgba(60,70,92,.42)',patch:'#2b46a0',corners:'t'},
  A3:{k:'a3',ww:.5,fw:.6,cl:2.2,ml:3,lo:1.2,turn:[[0,1.55],[.4,1.4],[.8,1.3],[1,1.4]],foot:.3,col:'#d6dae0',seam:'rgba(60,70,92,.36)',patch:'#b9bfc9',corners:'htc'}};
 for(const k in SPIN)SPIN[k].edge=M(k==='A15'||k==='A2'?'#101215':'#d9dce2',.7);
@@ -247,16 +247,19 @@ function setSails(){while(G.sails.children.length){const o=G.sails.children[0];o
  const head=f&&f.frac?V(ms(14.05)-.12,14.05,0):V(ms(15.1)-.12,15.1,0);
  if(f&&f.fly){const t=V(-1.33,1.32,.26),d=head.clone().sub(t).normalize(),c=lineSail({...f,r:f.r||.35},t,d,17,13,.13,'code',f.n);sh(t.clone().addScaledVector(d,f.l),head,.005,mGrey);sh(c,V(8.6,1.12,lee*1.45))}
  if(f&&(f.ss||f.plus)){const t=V(.95,1.4,0),d=V(ms(13)-.1,13,0).sub(t).normalize();sh(lineSail({...FLY.SSSA,r:.3},t,d,24,14,.13,'sss','Spinnaker staysail'),V(6,1.2,lee*1.3))}
- if(spin){const P=SPIN[f.frac||f.tight?'A3':S.fly.startsWith('A2')?'A2':S.fly==='A5A'?'A5':'A15'];let t0=V(-1.33,1.45,.26);const L0=head.distanceTo(t0);if(L0>f.u*.985)t0.lerp(head,1-f.u*.985/L0);const L=head.distanceTo(t0),k=L*Math.sqrt(Math.max(0,f.u/L-1)*.405),cy=t0.y+Math.max(.7,(f.u-f.e)*.42),rows=[],N=46,n=36,turn=curve(P.turn);
+ if(spin){const P=SPIN[f.frac||f.tight?'A3':S.fly.startsWith('A2')?'A2':S.fly==='A5A'?'A5':'A15'];let t0=V(-1.33,1.45,.26);const L0=head.distanceTo(t0);if(L0>f.u*.985)t0.lerp(head,1-f.u*.985/L0);const L=head.distanceTo(t0),k=L*Math.sqrt(Math.max(0,f.u/L-1)*.405),cy=t0.y+Math.max(.7,(f.u-f.e)*(P.ck||.42)),rows=[],N=46,n=36,turn=curve(P.turn);
   tube(G.sails,[V(-1.35,1.12,.26),t0],.006,mRope,'Tack line');
   // each level is a round-edged section with a flatter middle; its chord runs from luff to leech, so luff and leech stay clean curves
   const sect=t=>{const T0=turn(t),q=[[0,0]];let a=0,b=0;for(let c=1;c<=n;c++){const u=2*(c-.5)/n-1,h=-T0/2*(.62*u+.38*u*u*u);a+=Math.cos(h)/n;b+=Math.sin(h)/n;q.push([a,b])}return{q,a,b,r:Math.hypot(a,b)}};
-  const luff=t=>t0.clone().lerp(head,t).add(new T.Vector3(P.fw,0,-lee*P.ww).multiplyScalar(k*Math.pow(Math.sin(Math.PI*Math.pow(t,1.08)),.92)));
+  // A1.5 and A2: rounder edges that open quickly from the head and stay full into the shoulders, as in the photos. The luff bow is solved so its length is the measured one
+  const arch=(c,a,b)=>t=>1-(t<c?Math.pow((c-t)/c,a):Math.pow((t-c)/(1-c),b)),rnd=arch(.5,2,2.35),lr=arch(.58,2,2.5);let kr=0;
+  if(P.rd){const len=a=>{let l=0,p=t0;for(let i=1;i<=80;i++){const t=(1-Math.cos(Math.PI*i/80))/2,q=t0.clone().lerp(head,t).add(new T.Vector3(P.fw,0,-lee*P.ww).multiplyScalar(a*rnd(t)));l+=q.distanceTo(p);p=q}return l};let lo=0,hi=4;for(let i=0;i<30;i++){kr=(lo+hi)/2;len(kr)<f.u?lo=kr:hi=kr}}
+  const luff=t=>P.rd?t0.clone().lerp(head,t).add(new T.Vector3(P.fw,0,-lee*P.ww).multiplyScalar(kr*rnd(t))):t0.clone().lerp(head,t).add(new T.Vector3(P.fw,0,-lee*P.ww).multiplyScalar(k*Math.pow(Math.sin(Math.PI*Math.pow(t,1.08)),.92)));
   // leech: one flat bow from clew to head, so it can never snake from any side. Measured foot and half width fix its two ends of freedom
   const fc=f.f*sect(0).r,cz=lee*P.cl,clew=V(0,cy,cz);clew.x=t0.x-Math.sqrt(fc*fc-(cz-t0.z)**2);
   const mid=luff(.5),hc=f.h*sect(.5).r,mz=lee*P.ml,mx=mid.x-Math.sqrt(Math.max(1,hc*hc-(mz-mid.z)**2)),bow=new T.Vector3(mx-(clew.x+head.x)/2,0,mz-(clew.z+head.z)/2);
-  const lch=t=>clew.clone().lerp(head,t).addScaledVector(bow,3*t*(1-t)*((1-t)*P.lo+t*(8/3-P.lo)));
-  for(let i=0;i<=N;i++){const t=1-Math.pow(1-i/N,1.25),p=luff(t),e=lch(t),c0=sect(t),dx=p.x-e.x,dz=lee*(e.z-p.z),D=Math.hypot(dx,dz),g=D/c0.r,m=Math.atan2(dz,dx)-Math.atan2(c0.b,c0.a),cs=Math.cos(m)*g,sn=Math.sin(m)*g;
+  const lch=t=>clew.clone().lerp(head,t).addScaledVector(bow,P.rd?lr(t)/lr(.5):3*t*(1-t)*((1-t)*P.lo+t*(8/3-P.lo)));
+  for(let i=0;i<=N;i++){const t=P.rd?(1-Math.cos(Math.PI*i/N))/2*.75+.25*i/N:1-Math.pow(1-i/N,1.25),p=luff(t),e=lch(t),c0=sect(t),dx=p.x-e.x,dz=lee*(e.z-p.z),D=Math.hypot(dx,dz),g=D/c0.r,m=Math.atan2(dz,dx)-Math.atan2(c0.b,c0.a),cs=Math.cos(m)*g,sn=Math.sin(m)*g;
    rows.push(c0.q.map(([a,b],c)=>{const q=c/n;return new T.Vector3(p.x-(a*cs-b*sn),p.y+(e.y-p.y)*q+Math.sin(Math.PI*q)*(t<.3?-P.foot*Math.pow(1-t/.3,2):.22*Math.sin(Math.PI*(t-.3)/.7)),p.z+lee*(a*sn+b*cs))}))}
   const g=grid(rows,(v,t,c)=>[c,t]);const o=add(G.sails,g,spinMat(P),f.n);o.receiveShadow=false;
   tube(G.sails,rows.map(q=>q[0].clone()),.012,P.edge,'Luff tape');tube(G.sails,rows.map(q=>q[n].clone()),.01,P.edge,'Leech tape');
