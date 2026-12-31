@@ -1023,7 +1023,10 @@ function labels(){const b=$('labels');b.replaceChildren();LAB=[];const sv=docume
 const panel=document.querySelector('aside'),app=$('app'),small=matchMedia('(max-width:820px)');let snap=1,drag=null;
 const stops=()=>[$('head').offsetHeight,Math.round(app.clientHeight*.46),Math.round(app.clientHeight*.86)];
 function drawer(n){snap=n;const on=small.matches;if(on)app.style.setProperty('--dh',stops()[n]+'px');panel.classList.toggle('closed',on&&n===0);$('grab').setAttribute('aria-expanded',n>0);$('grab').setAttribute('aria-label',n?'Close the panel':'Open the panel');if(on&&n===0)panel.scrollTop=0}
-function drawerInit(){const H=$('head');let block=false;
+// beside the picture (tablets and up) the panel can be tucked away with the button at the top; the choice is remembered
+function sideSet(open,save){app.classList.toggle('mini',!open);const b=$('side');b.setAttribute('aria-expanded',open);b.title=open?'Hide the panel':'Show the panel';b.setAttribute('aria-label',b.title);if(save)try{localStorage.setItem('tenet-side',open?'1':'0')}catch(e){}}
+function sideInit(){let o=true;try{o=localStorage.getItem('tenet-side')!=='0'}catch(e){}sideSet(o);$('side').onclick=()=>sideSet(app.classList.contains('mini'),true)}
+function drawerInit(){sideInit();const H=$('head');let block=false;
  H.addEventListener('pointerdown',e=>{if(!small.matches||e.button)return;drag={y:e.clientY,x:e.clientX,h:panel.offsetHeight,on:false,v:0,ly:e.clientY,lt:e.timeStamp,id:e.pointerId};block=false});
  addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dy=drag.y-e.clientY;if(!drag.on){if(Math.abs(dy)<6||Math.abs(e.clientX-drag.x)>Math.abs(dy))return;drag.on=true;app.classList.add('drag');panel.classList.remove('closed');H.setPointerCapture(e.pointerId)}
   const s=stops(),dt=e.timeStamp-drag.lt;if(dt>0){drag.v=.6*drag.v+.4*(drag.ly-e.clientY)/dt;drag.ly=e.clientY;drag.lt=e.timeStamp}app.style.setProperty('--dh',Math.max(s[0],Math.min(s[2],drag.h+dy))+'px')});
