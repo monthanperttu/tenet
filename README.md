@@ -11,5 +11,6 @@ Drag to turn the boat, and scroll or pinch to zoom.
 - **Wiring:** main cable runs and electrical parts
 - **Plumbing:** water ballast, fresh water, bilge pumps and fuel
 - **Safety:** where the safety equipment is stowed, and the boat details for a distress call
+- **Crew:** where two people or a full crew should sit in light, medium and heavy wind
 
 Positions are approximate and the hull shape is estimated. Not for navigation or for electrical work.
