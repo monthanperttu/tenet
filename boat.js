@@ -129,8 +129,7 @@ box(G.gear,9.88,1.36,-1.53,.3,.42,.16,mWhite,'Rescue sling');box(G.gear,10.12,1.
   tube(G.under,[V(9.93,.02,1.04*sd),V(9.95,.68,.9*sd)],.03,mSteel,'Rudder stock')}}
 // saildrive, folding propeller
 {const sb=M('#141518',.45),rows=range(0,1,12).map(t=>foil(.24-.05*t,.3,20).map(([a,b])=>V(6.98+.07*t+a,hullY(7.05,0)+.03-.44*t,b*.55)));add(G.under,grid(rows),sb,'Saildrive leg');
- const h=add(G.under,new T.SphereGeometry(1,24,16),sb,'Saildrive gear housing');h.scale.set(.21,.052,.05);h.position.copy(V(7.15,-.72,0));const n=add(G.under,new T.CylinderGeometry(.036,.044,.1,20),mSteel,'Propeller hub');n.rotation.z=Math.PI/2;n.position.copy(V(7.37,-.72,0));
- for(const a of[-1,1]){const b=add(G.under,new T.SphereGeometry(1,16,10),sb,'Folding propeller blade');b.scale.set(.1,.014,.036);b.position.copy(V(7.49,-.72+.022*a,0));b.rotation.z=.1*a}}
+ const h=add(G.under,new T.SphereGeometry(1,24,16),sb,'Saildrive gear housing');h.scale.set(.21,.052,.05);h.position.copy(V(7.15,-.72,0));propInit()}
 // ---------- rig ----------
 const ms=y=>4.09+(y-1.6)*.0555;
 {const rows=range(1.62,15.2,30).map(y=>{const k=y>12.5?1-(y-12.5)*.09:1;return range(0,1,24).map(t=>{const a=t*2*Math.PI;return V(ms(y)+.076*k*Math.cos(a)+(y>12.5?0:0),y,.0445*k*Math.sin(a))})});add(G.rig,grid(rows),M('#1a1b1f',.3,.1,{side:T.DoubleSide}),'Mast')}
@@ -166,14 +165,17 @@ function masthead(){const m0=ms(15.2),Y=15.22,cb=M('#15161a',.35,.1),P=(f,h,z=0)
  {const s=new T.Shape([[-.19,-.035],[-.1,-.012],[-.1,.012],[-.19,.035]].map(q=>new T.Vector2(...q))),b=add(G.rig,new T.ShapeGeometry(s),M('#b8323a',.6,0,{side:T.DoubleSide}),'Windex tail');b.position.copy(P(w,.278))}
  tube(G.rig,[P(-.14,0),P(-.17,.35),P(-.3,1.15)],.0028,mGrey,'VHF antenna');cb.name='carbon'}
 const LE=curve([[0,1190],[60,1150],[120,1118],[200,1090],[1500,735],[1580,712],[1610,692]]),TE=curve([[0,0],[170,0],[260,-22],[1610,-370]]);
-const K={s0:5.64,y0:-.38};
-function keelGeo(){return grid(range(0,1610,46).map(d=>{const c=LE(d)-TE(d);return foil(c,121/c,34).map(([a,b])=>V(K.s0-(LE(d)-a)/1000,K.y0-d/1000,b/1000))}),null,false)}
+const K={s0:5.64,y0:-.38};function keelGeo(){return grid(range(0,1610,46).map(d=>{const c=LE(d)-TE(d);return foil(c,121/c,34).map(([a,b])=>V(K.s0-(LE(d)-a)/1000,K.y0-d/1000,b/1000))}),null,false)}
 function tipGeo(g){const n=69,p=g.attributes.position,b=p.count-n,q=[];for(let i=0;i<n;i++)q.push(new T.Vector3().fromBufferAttribute(p,b+i));const h=new T.BufferGeometry().setFromPoints(q),ix=[];for(let i=0;i<34;i++){const a=i,c=68-i;if(c-a>1)ix.push(a,a+1,c,a+1,c-1,c)}h.setIndex(ix);h.computeVertexNormals();return h}
 function keelMesh(){const g=keelGeo();add(G.under,g,M('#141518',.5,0,{side:T.DoubleSide}),'Keel');add(G.under,tipGeo(g),M('#141518',.5,0,{side:T.DoubleSide}),'Keel tip')}
 // ---------- inside ----------
 // name, detail, s, y, z, length, height, width, colour
-const ITEMS=[['Fresh water tank','80 L, under the port saloon berth',4.52,0,-.85,.9,.2,.5,'#8fb0e8'],['Engine battery','lithium, 10 Ah',6.06,-.13,-.19,.15,.13,.1,'#caa9a2'],['Service battery','lithium, 140 Ah',6.25,-.1,.06,.33,.22,.2,'#e08f7f'],['Engine','Volvo Penta D1-20',6.9,.05,0,.66,.5,.42,'#7d9b8b'],['Fuel tank','35 L',7.91,.16,0,.45,.22,.4,'#e0b75f'],['Water ballast, port','300 L, beside the stairs',6.83,.3,-1.3,.96,.5,.5,'#5d86cf'],['Water ballast, starboard','300 L, beside the stairs',6.83,.3,1.3,.96,.5,.5,'#5d86cf']];
-function interior(){const f=M('#c9a77d',.7,0,{transparent:true,opacity:.4,depthWrite:false}),l=M('#ffffff',.8,0,{transparent:true,opacity:.3,side:T.DoubleSide,depthWrite:false});
+const ITEMS=[['Fresh water tank','80 L, under the port saloon berth',4.52,0,-.85,.9,.2,.5,'#8fb0e8'],['Engine battery','lithium, 10 Ah',6.05,-.13,-.19,.15,.13,.1,'#caa9a2'],['Service battery','lithium, 140 Ah',6.32,-.1,-.19,.33,.22,.2,'#e08f7f'],['Engine','Volvo Penta D1-20',6.9,.05,0,.66,.5,.42,'#7d9b8b'],['Fuel tank','35 L',7.91,.16,0,.45,.22,.4,'#e0b75f'],['Water ballast, port','300 L, beside the stairs',6.83,.3,-1.3,.96,.5,.5,'#5d86cf'],['Water ballast, starboard','300 L, beside the stairs',6.83,.3,1.3,.96,.5,.5,'#5d86cf']];
+// one blue plastic box with a lid holds both batteries
+function battBox(g){const m=(o)=>M('#2f6fd6',.5,0,{transparent:true,opacity:o,depthWrite:false,side:T.DoubleSide}),a=[6.235,-.095,-.19,.565,.275,.255];
+ for(const[s,y,l,h,z,w]of[[a[0],a[1]-a[4]/2,a[3],.008,a[2],a[5]],[a[0],a[1],a[3],a[4],a[2]-a[5]/2,.008],[a[0],a[1],a[3],a[4],a[2]+a[5]/2,.008],[a[0]-a[3]/2,a[1],.008,a[4],a[2],a[5]],[a[0]+a[3]/2,a[1],.008,a[4],a[2],a[5]]])box(g,s,y,z,l,h,w,m(.3),'Battery box').renderOrder=9;
+ box(g,a[0],a[1]+a[4]/2+.008,a[2],a[3]+.03,.016,a[5]+.03,m(.42),'Battery box lid').renderOrder=9}
+function interior(){battBox(G.inside);const f=M('#c9a77d',.7,0,{transparent:true,opacity:.4,depthWrite:false}),l=M('#ffffff',.8,0,{transparent:true,opacity:.3,side:T.DoubleSide,depthWrite:false});
  for(const it of ITEMS){const[n,,s,y,z,a,b,c,col]=it,bal=/ballast/.test(n);if(bal||/water/.test(n)){const sd=Math.sign(z),q=bal?tank(s-.48,s+.48,1.0,1.6,300,sd):tank(4.05,4.95,.56,1.14,80,sd);add(G.inside,q.g,M(col,.45,0,{side:T.DoubleSide}),n);it[3]=q.y;it[6]=0;
    if(bal)for(const o of[-.22,.22]){const d=add(G.inside,new T.CylinderGeometry(.115,.115,.012,30),mBlack,'Inspection port');d.rotation.x=Math.PI/2;d.position.copy(V(s+o,q.y-.2,.992*sd))}}
   else box(G.inside,s,y,z,a,b,c,M(col,.45),n)}
@@ -403,7 +405,7 @@ function simStep(dt){const on=sim&&mode==='sail';
  const u=Math.min(1,dt*5),dn=Math.max(0,(a-125)/45)*Math.min(1,tws/20);mH+=(h-mH)*u;mP+=(Math.atan(s1/s2)*.85-mP)*u;mR+=(-Math.atan(r1)*.6+gain*rad(dn*3.2)*Math.sin(sT*1.9)+gain*lee*rad(Math.min(1.8,tws*.07))*Math.sin(sT*.55)*Math.sin(sT*.23+1)-mR)*u;
  // the wind marks ride on the water
  if(WG&&WG.visible){for(const o of WG.children){const g=o.geometry.attributes.position;for(let i=0;i<g.count;i++)g.setY(i,elev(g.getX(i),g.getZ(i))+.16);g.needsUpdate=true;o.frustumCulled=false}const l=WG.userData.lab;if(l)l[0].w.y=elev(l[0].w.x,l[0].w.z)+.3}
- blow(dt,a,v);flowStep(dt,true,v);return[mH,mP,mR]}
+ blow(dt,a,v);flowStep(dt,true,v);return[mH*flQ,mP*flQ,mR*flQ]}
 // streaks drift with the wind felt on board
 function blow(dt,a,v){const N=150;if(!streak){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(N*6),3));g.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(N*8),4));streak=new T.LineSegments(g,new T.LineBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,fog:false}));streak.frustumCulled=false;streak.renderOrder=5;streak.userData.q=Array.from({length:N},(_,i)=>({x:Math.random()*34-17,y:.8+15*Math.random(),z:Math.random()*30-15,l:Math.random()}));scene.add(streak)}
  streak.visible=true;const U=tws*.5144,A=rad(a),vx=-U*Math.cos(A)-v,vz=lee*U*Math.sin(A),m=Math.hypot(vx,vz)||1,L=.35+m*.11,P=streak.geometry.attributes.position.array,K=streak.geometry.attributes.color.array,rgb=dark?[.8,.87,1]:[.1,.22,.36],op=Math.min(.75,.22+tws*.017),n=Math.round(N*Math.min(1,.3+tws/32));
@@ -415,15 +417,29 @@ function seaText(){$('sim').setAttribute('aria-checked',sim);$('seabox').hidden=
 // Potential flow: source panels on the wetted hull with their mirror image above the surface, line sources for the
 // thickness of the keel and rudders, and a lifting line with trailing vortices for their side force. No friction.
 // Worked out in the heeled frame (x forward, y up from the water, z starboard), with the free stream at 1.
-let flV=3.3,FL=null,FJ=null,flKey='',flA=0,flS=0,flH=null;
+// Gori Racing folding propeller, 2 blades, 380 mm across, 265 mm pitch, left-handed. It opens and turns when motoring
+var PR;function propInit(){const g=new T.Group(),mt=M('#b9a06a',.32,.75,{side:T.DoubleSide});g.position.copy(V(7.42,-.72,0));G.under.add(g);
+ const n=new T.Mesh(new T.CylinderGeometry(.03,.044,.12,24),mt);n.rotation.z=Math.PI/2;g.add(n);const bl=[0,1].map(k=>{const a=new T.Group(),h=new T.Group();a.rotation.x=k*Math.PI;h.position.y=.032;a.add(h);g.add(a);
+  const rows=range(.034,.19,14).map(r=>{const t=(r-.034)/.156,c=.034+.052*Math.sin(Math.PI*Math.min(1,.12+t*.78))*(t>.86?Math.sqrt(Math.max(.02,1-((t-.86)/.14)**2)):1),b=Math.atan(.265/(2*Math.PI*r)),th=.0055*(1-.75*t);
+   return range(0,1,18).map(u=>{const e=u*2*Math.PI,x=c/2*Math.cos(e),y=th*Math.sin(e);return new T.Vector3(x*Math.sin(b)+y*Math.cos(b),r-.032,-x*Math.cos(b)+y*Math.sin(b))})});
+  h.add(new T.Mesh(grid(rows),mt));return h});PR={g,bl,o:0,a:0};propSet(0)}
+// o = 0 folded aft, 1 open
+function propSet(o){PR.bl.forEach(h=>h.rotation.z=(1-o)*rad(84))}
+// motoring, assumed: 5.5 kn with the engine at about 2,200 rpm and a 2.19:1 drive, so the propeller turns 1,000 times a minute.
+// The thrust of about 450 N needed for that speeds the water up by about 40% behind the propeller. Shown at a twelfth of real speed
+const MOT={v:2.83,n:16.7,a:.2,R:.19,x:-2.22,y:-.72,slow:1/12};
+// the boat moves less while the propeller is being watched, so that it stays in the picture
+
+let flQ=1,flV=3.3,FL=null,FP=null,FJ=null,flKey='',flA=0,flS=0,flH=null;
 const leeway=a=>S.main||S.jib||S.fly?lin([[35,4.5],[55,3.8],[90,2.4],[130,1.2],[170,.5]],a):0;
 const hullB=(s,z)=>{if(!flH){flH=[];for(let i=0;i<=60;i++){const r=[],q=i/60*LOA;for(let j=0;j<=32;j++)r.push(hullY(q,j/32*beam(q)*.999));flH.push(r)}}
  const b=beam(s);if(s<=0||s>=LOA||z>=b)return null;const u=s/LOA*60,i=Math.min(59,Math.floor(u)),f=u-i,v=z/b*32,j=Math.min(31,Math.floor(v)),g=v-j;return(flH[i][j]*(1-g)+flH[i][j+1]*g)*(1-f)+(flH[i+1][j]*(1-g)+flH[i+1][j+1]*g)*f};
 // leading edge, chord, side offset and half thickness of the keel and the two rudders, at t from root to tip
 const RC=curve([[0,1],[.3,1],[.5,.965],[.7,.88],[.85,.77],[1,.64]]),FOIL=[{y0:-.38,y1:-1.99,x:t=>5.2-K.s0+LE(t*1610)/1000,c:t=>(LE(t*1610)-TE(t*1610))/1000,z:()=>0,h:()=>.0605},
  ...[-1,1].map(sd=>({sd,y0:.1,y1:-1.2,x:t=>-4.57-.015*t,c:t=>.42*RC(t),z:t=>(1.02+t*.27)*sd,h:t=>.026*(1-.5*t)}))];
+const LEG={leg:1,y0:-.33,y1:-.7,x:t=>5.2-6.98-.07*t,c:t=>.24-.05*t,z:()=>0,h:()=>.018};
 const thick=a=>5*(.2969*Math.sqrt(a)-.126*a-.3516*a*a+.2843*a**3-.1036*a**4)*2;
-function flowStart(key){const ph=lee*rad(heel),C=Math.cos(ph),Z=Math.sin(ph),lw=rad(leeway(twaNow())),U=[-Math.cos(lw),0,-lee*Math.sin(lw)];
+function flowStart(key){const mo=!(S.main||S.jib||S.fly),ph=lee*rad(heel),C=Math.cos(ph),Z=Math.sin(ph),lw=rad(leeway(twaNow())),U=[-Math.cos(lw),0,-lee*Math.sin(lw)];
  const up=(y,z)=>[y*C-z*Z,y*Z+z*C],dn=(y,z)=>[y*C+z*Z,-y*Z+z*C],P=[];
  // wetted hull panels
  const ring=s=>{const q=section(s),w=[...q.map(([z,y])=>up(y,z)),...q.slice(0,-1).reverse().map(([z,y])=>up(y,-z))],o=[];for(let i=0;i<w.length;i++){const a=w[i],b=w[i+1];if(a[0]<0)o.push(a);if(b&&(a[0]<0)!==(b[0]<0)){const f=a[0]/(a[0]-b[0]);o.push([0,a[1]+(b[1]-a[1])*f])}}if(o.length<3)return null;
@@ -436,7 +452,7 @@ function flowStart(key){const ph=lee*rad(heel),C=Math.cos(ph),Z=Math.sin(ph),lw=
  for(let k=0;k<30;k++)for(let i=0;i<N;i++){let r=-(U[0]*P[i].n[0]+U[1]*P[i].n[1]+U[2]*P[i].n[2]);for(let j=0;j<N;j++)if(j!==i)r-=G[i][j]*P[j].q;P[i].q+=.8*(r/G[i][i]-P[i].q)}
  const src=new Float64Array(N*5);P.forEach((a,i)=>src.set([...a.p,a.q*a.A/(4*Math.PI),a.A*.12],i*5));
  // keel and rudders, in the boat's own frame
- const Ul=[U[0],...dn(U[1],U[2])],lift=4*Math.tan(lw),F=FOIL.map((f,k)=>{const at=(a,t)=>[f.x(t)-f.c(t)*a,f.y0+(f.y1-f.y0)*t,f.z(t)],cl=k?lift*.7:lift,ls=[];
+ const Ul=[U[0],...dn(U[1],U[2])],lift=4*Math.tan(lw),F=(mo?[...FOIL,LEG]:FOIL).map((f,k)=>{const at=(a,t)=>[f.x(t)-f.c(t)*a,f.y0+(f.y1-f.y0)*t,f.z(t)],cl=f.leg?0:k?lift*.7:lift,ls=[];
   // t0: where the foil enters the water, so a half-lifted windward rudder works with its lower part only
   let t0=0;while(t0<1&&up(f.y0+(f.y1-f.y0)*t0,f.z(t0))[0]>-.05)t0+=.02;if(t0>.93)return null;const un=t=>t0+(1-t0)*t;
   for(let i=0;i<14;i++){const a=((1-Math.cos(Math.PI*i/14))/2),b=((1-Math.cos(Math.PI*(i+1)/14))/2),m=2*f.h(.4)*(thick(b)-thick(a));ls.push([at((a+b)/2,t0),at((a+b)/2,.985),m/(4*Math.PI)])}
@@ -449,16 +465,21 @@ function flowStart(key){const ph=lee*rad(heel),C=Math.cos(ph),Z=Math.sin(ph),lw=
  // water runs faster on the windward side, which pulls the boat to windward
  for(const h of F){const c=h.pt[4],o=[0,0,0];vort(o,[c[0],c[1],c[2]-lee*.2],h);if(o[0]>0)h.sg=-1}
  const vel=p=>{let x=U[0],y=U[1],z=U[2];for(let i=0;i<src.length;i+=5){const dx=p[0]-src[i],dz=p[2]-src[i+2],h=dx*dx+dz*dz+src[i+4],y1=p[1]-src[i+1],y2=p[1]+src[i+1],r1=h+y1*y1,r2=h+y2*y2,k1=src[i+3]/(r1*Math.sqrt(r1)),k2=src[i+3]/(r2*Math.sqrt(r2));x+=dx*(k1+k2);z+=dz*(k1+k2);y+=y1*k1+y2*k2}
-  const[ly,lz]=dn(p[1],p[2]),o=[0,0,0];for(const h of F)foilV(o,[p[0],ly,lz],h);const[wy,wz]=up(o[1],o[2]);return[x+o[0],y+wy,z+wz]};
+  const[ly,lz]=dn(p[1],p[2]),o=[0,0,0];for(const h of F)foilV(o,[p[0],ly,lz],h);if(mo)propV(o,p[0]-MOT.x,ly-MOT.y,lz);const[wy,wz]=up(o[1],o[2]);return[x+o[0],y+wy,z+wz]};
+ // the propeller draws water in, speeds it up inside a narrowing stream and sets it turning
+ const propV=(o,x,y,z)=>{const X=-x,R=MOT.R,q=Math.sqrt(X*X+R*R),k=1+X/q,rw=R*Math.sqrt((1+MOT.a)/(1+MOT.a*k)),d=Math.hypot(y,z),w=1/(1+(d/rw)**10),ax=MOT.a*k*w,g=MOT.a*R*R/(q*q*q)/2*Math.min(1,(rw/Math.max(d,1e-3))**2);
+  o[0]-=ax;o[1]-=g*y;o[2]-=g*z;if(X>0){const e=Math.min(1,X/.05)*w*2*MOT.a*(1+MOT.a)*MOT.v/(2*Math.PI*MOT.n)/Math.max(d*d,.0025);o[1]+=e*z;o[2]-=e*y}};
  // keep lines just outside the hull and the foils
  const out=p=>{let[y,z]=dn(p[1],p[2]),hit=false;const b=hullB(5.2-p[0],Math.abs(z));if(b!==null&&y>b-.03){y=b-.03;hit=true}
-  for(const h of F){const f=h.f,t=(y-f.y0)/(f.y1-f.y0);if(t<0||t>1)continue;const a=(f.x(t)-p[0])/f.c(t);if(a<=0||a>=1)continue;const w=f.h(t)*thick(a)+.012,d=z-f.z(t);if(Math.abs(d)<w){z=f.z(t)+(d<0?-w:w);hit=true}}
+  for(const h of F){const f=h.f,t=(y-f.y0)/(f.y1-f.y0);if(t<0||t>1)continue;const a=(f.x(t)-p[0])/f.c(t);if(a<=0||a>=1)continue;const w=f.h(t)*thick(a)+.012,m=f.z(t),d=z-m;if(Math.abs(d)<w){z=m+(d<0?-w:w);hit=true}}
+  if(mo){const u=(p[0]+1.95)/.24,q=Math.hypot(y-MOT.y,z),w=Math.abs(u)<1?.062*Math.sqrt(1-u*u):0,m=Math.max(w,p[0]<-1.95&&p[0]>-2.29?.05:0);if(q<m){const f=m/Math.max(q,1e-3);y=MOT.y+(y-MOT.y)*f;z*=f;hit=true}}
   if(hit)[p[1],p[2]]=up(y,z);return p};
  // where the lines pass: both faces of the keel and of each rudder in the water, and around their tips. They start just ahead and end in the wake
  const sd=[],put=(x,y,z,a,b,h,wk)=>{const w=up(y,z);if(w[0]<-.04)sd.push({p:[x,...w],a,b,h,wk})};
- for(const h of F){const f=h.f,k=!f.sd,a=f.x(0)+(k?.75:.45),wk=wake(k),b=f.x(1)-f.c(1)-wk;
-  for(const q of k?[.12,.3,.48,.66,.84]:h.t0>.35?[.25,.7]:[.3,.55,.8])for(const d of[-1,1]){const t=h.t0+(1-h.t0)*q;put(f.x(t)+.02,f.y0+(f.y1-f.y0)*t,f.z(t)+d*(k?.02:.012),a,b,.09,wk)}
-  const x=f.x(1)-f.c(1)*.9;for(const[r,n]of k?[[.05,2],[.1,3]]:[[.045,2]])for(let i=0;i<n;i++)put(x,f.y1-.01+r*Math.sin(i*2*Math.PI/n+.5),f.z(1)+r*Math.cos(i*2*Math.PI/n+.5),a,b,.06,wk)}
+ if(mo)for(const[r,n,o]of[[.075,5,.2],[.15,8,0],[.25,5,.4]])for(let i=0;i<n;i++){const a=i*2*Math.PI/n+o;put(MOT.x,MOT.y+r*Math.cos(a),r*Math.sin(a),MOT.x+(r>.2?.8:1),MOT.x-(r>.2?1.8:3.4),.05,r>.2?1.6:3)}
+ else for(const h of F){const f=h.f,k=!f.sd,A=t=>f.x(t)+(k?.75:.45),wk=wake(k),B=t=>f.x(t)-f.c(t)-wk;
+  for(const q of k?[.12,.3,.48,.66,.84]:h.t0>.35?[.25,.7]:[.3,.55,.8])for(const d of[-1,1]){const t=h.t0+(1-h.t0)*q;put(f.x(t)+.02,f.y0+(f.y1-f.y0)*t,f.z(t)+d*(k?.02:.012),A(t),B(t),.09,wk)}
+  const x=f.x(1)-f.c(1)*.9;for(const[r,n]of k?[[.05,2],[.1,3]]:[[.045,2]])for(let i=0;i<n;i++)put(x,f.y1-.01+r*Math.sin(i*2*Math.PI/n+.5),f.z(1)+r*Math.cos(i*2*Math.PI/n+.5),A(1),B(1),.06,wk)}
  FJ={key,sd,vel,out,dn,L:[],i:0}}
 // a wake stays visible for a set time, so its length follows the boat speed: 1.4 s behind the keel, 0.8 s behind a rudder
 const wake=k=>Math.max(.15,Math.min(k?11:6.5,flV*(k?1.4:.8)));
@@ -468,19 +489,27 @@ function flowMesh(J){const n=J.L.reduce((a,l)=>a+l.length,0),pos=new Float32Arra
  J.L.forEach((l,li)=>{const q=l.map(o=>[o.p[0],...J.dn(o.p[1],o.p[2])]);let t=0;l.forEach((o,i)=>{const a=q[Math.max(0,i-1)],b=q[Math.min(q.length-1,i+1)],e=Math.min(1,i/6,(l.length-1-i)/l.fade);t+=o.h;
   for(let s=0;s<2;s++){const j=k*2+s;pos.set(q[i],j*3);dir.set([b[0]-a[0],b[1]-a[1],b[2]-a[2]],j*3);dat.set([s?1:-1,t+li*.618,o.m,e],j*4)}if(i)ix.push(k*2-2,k*2-1,k*2,k*2,k*2-1,k*2+1);k++})});
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('dir',new T.BufferAttribute(dir,3));g.setAttribute('dat',new T.BufferAttribute(dat,4));g.setIndex(ix);
- if(!FL){FL=new T.Mesh(g,new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{uS:{value:0},uA:{value:0},uR:{value:new T.Vector2(1,1)},uD:{value:1},uM:{value:new T.Color()},uL:{value:new T.Color()},uH:{value:new T.Color()}},
+ if(!FL){const mk=uF=>new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{uF:{value:uF},uS:{value:0},uA:{value:0},uR:{value:new T.Vector2(1,1)},uD:{value:1},uM:{value:new T.Color()},uL:{value:new T.Color()},uH:{value:new T.Color()}},
   vertexShader:`attribute vec3 dir;attribute vec4 dat;uniform vec2 uR;uniform float uD;varying float vT,vM,vE,vW;
 void main(){vec4 w=modelMatrix*vec4(position,1.),c=projectionMatrix*viewMatrix*w,d=projectionMatrix*viewMatrix*modelMatrix*vec4(position+dir*.2,1.);vec2 a=(d.xy/max(d.w,.01)-c.xy/max(c.w,.01))*uR;a=length(a)>1e-4?normalize(a):vec2(1.,0.);
 float px=clamp(62./c.w,4.4,11.)*uD;c.xy+=vec2(-a.y,a.x)*dat.x*px/uR*c.w;vW=dat.x;vT=dat.y;vM=dat.z;vE=dat.w*smoothstep(-.01,-.09,w.y);gl_Position=c;}`,
-  fragmentShader:`uniform float uS,uA;uniform vec3 uM,uL,uH;varying float vT,vM,vE,vW;
-void main(){float f=fract((vT-uS)/1.2),b=.3+.7*pow(f,2.2)*smoothstep(1.,.96,f),e=1.-vW*vW;vec3 c=vM<1.?mix(uM,uL,clamp((1.-vM)/.16,0.,1.)):mix(uM,uH,clamp((vM-1.)/.16,0.,1.));gl_FragColor=vec4(c,b*e*vE*uA);}`}));FL.frustumCulled=false;FL.renderOrder=6;boat.add(FL)}else{FL.geometry.dispose();FL.geometry=g}}
+  fragmentShader:`uniform float uS,uA,uF;uniform vec3 uM,uL,uH;varying float vT,vM,vE,vW;
+void main(){float f=fract((vT-uS)/1.2),b=mix(.3+.7*pow(f,2.2)*smoothstep(1.,.96,f),.85,uF),e=1.-vW*vW;vec3 c=vM<1.?mix(uM,uL,clamp((1.-vM)/.16,0.,1.)):mix(uM,uH,clamp((vM-1.)/.16,0.,1.));gl_FragColor=vec4(c,b*e*vE*uA);}`});FL=new T.Mesh(g,mk(0));helix(mk(1));FL.frustumCulled=false;FL.renderOrder=6;boat.add(FL)}else{FL.geometry.dispose();FL.geometry=g}}
+// the swirls shed by the two blade tips: two threads of a left-handed screw, turning with the propeller and fading out behind it
+function helix(mat){const N=420,L=1.5,pos=[],dir=[],dat=[],ix=[];let k=0;for(const b of[0,1]){const P=i=>{const X=i/N*L,q=1+X/Math.sqrt(X*X+.036),R=.186*Math.sqrt((1+MOT.a)/(1+MOT.a*q)),t=X/(MOT.v*(1+MOT.a*1.75)),a=b*Math.PI+2*Math.PI*MOT.n*t;return[-X,R*Math.cos(a),R*Math.sin(a)]};
+  for(let i=0;i<=N;i++,k++){const a=P(Math.max(0,i-1)),c=P(i+1),p=P(i),e=Math.min(1,i/3)*(1-i/N)**1.3;for(const s of[-1,1]){pos.push(...p);dir.push(c[0]-a[0],c[1]-a[1],c[2]-a[2]);dat.push(s,0,1,e)}if(i)ix.push(k*2-2,k*2-1,k*2,k*2,k*2-1,k*2+1)}}
+ const g=new T.BufferGeometry();for(const[n,v,z]of[['position',pos,3],['dir',dir,3],['dat',dat,4]])g.setAttribute(n,new T.Float32BufferAttribute(v,z));g.setIndex(ix);FP=new T.Mesh(g,mat);FP.position.set(MOT.x,MOT.y,0);FP.frustumCulled=false;FP.renderOrder=7;boat.add(FP)}
 // called on every frame; a new flow is worked out a few lines at a time, so the picture keeps moving
-function flowStep(dt,on,v){const show=on&&cam.position.y<elev(cam.position.x,cam.position.z)*.6-.05;flS=(flS+v*dt*.6)%1.2;
+function flowStep(dt,on,v){const show=on&&cam.position.y<elev(cam.position.x,cam.position.z)*.6-.05,mo=!(S.main||S.jib||S.fly);if(mo)v=MOT.v;flS=(flS+v*dt*(mo?MOT.slow:.6))%1.2;
+ // the blades open when the engine drives, and fold when sailing
+ {const o=on&&mo?1:0;if(PR.o!==o){PR.o+=Math.sign(o-PR.o)*Math.min(Math.abs(o-PR.o),dt*1.6);propSet(PR.o)}if(PR.o>.98){PR.a=(PR.a-2*Math.PI*MOT.n*MOT.slow*dt)%(2*Math.PI)}else PR.a*=Math.max(0,1-dt*4);PR.g.rotation.x=PR.a}
+ 
  if(show){const key=[lee,heel,Math.round(twaNow()),!!(S.main||S.jib||S.fly),Math.round(v*3)].join();if(key!==flKey){flKey=key;flV=v;flowStart(key)}
   if(FJ){const t0=performance.now();do FJ.L.push(flowLine(FJ,FJ.sd[FJ.i++]));while(FJ.i<FJ.sd.length&&performance.now()-t0<6);if(FJ.i>=FJ.sd.length){flowMesh(FJ);FJ=null}}}
- const box=$('flk');if(box.hidden===show){box.hidden=!show}if(show)$('flw').textContent=`Leeway about ${leeway(twaNow()).toFixed(0)}°`;
- flA+=((show&&FL?1:0)-flA)*Math.min(1,dt*6);if(!FL)return;FL.visible=flA>.01;const u=FL.material.uniforms;u.uA.value=flA;u.uS.value=flS;ren.getDrawingBufferSize(u.uR.value);u.uD.value=ren.getPixelRatio()*.5;
- const c=dark?['#4d86ff','#d3dae3','#ff8440']:['#1746d1','#66717c','#e2430c'];['uL','uM','uH'].forEach((k,i)=>u[k].value.set(c[i]))}
+ const box=$('flk');if(box.hidden===show){box.hidden=!show}if(show)$('flw').textContent=mo?'Motoring at 5.5 kn, slow motion':`Leeway about ${leeway(twaNow()).toFixed(0)}°`;
+ flA+=((show&&FL?1:0)-flA)*Math.min(1,dt*6);if(!FL)return;FL.visible=flA>.01;const u=FL.material.uniforms,w=FP.material.uniforms;u.uA.value=flA;u.uS.value=flS;ren.getDrawingBufferSize(u.uR.value);u.uD.value=ren.getPixelRatio()*.5;
+ const c=dark?['#4d86ff','#d3dae3','#ff8440']:['#1746d1','#66717c','#e2430c'];['uL','uM','uH'].forEach((k,i)=>u[k].value.set(c[i]));
+ flQ+=((show&&mo?.15:1)-flQ)*Math.min(1,dt*2);FP.visible=FL.visible&&mo&&PR.o>.98&&!FJ;FP.rotation.x=PR.a;for(const k in w)if(k!=='uF'&&k!=='uS')w[k].value=u[k].value}
 // ---------- navigation lights, on in dark mode: tricolour under sail, deck lights with no sails up ----------
 // the photos show the deck lights on the pushpit: red to port, green to starboard, white on the starboard side facing aft
 const NLC=['#e01010','#00b84a','#fff0d0'];let NL=null;
@@ -509,9 +538,9 @@ const AREA={eng:['Engine bay',[4.2,3.4,4.6,-1.3,.1,0]],nav:['Nav station',[1.6,2
 const KIND={charge:['Charging','#2f9e4f'],supply:['12 V supply','#d23b32'],data:['nke and data','#2a7fd4'],ant:['VHF antenna','#8b52d6'],shore:['230 V shore','#ee8a1c']};
 const HUE={p:'#d9776f',c:'#58b974',n:'#5c9fe0',r:'#a57be0',k:'#7c8296',l:'#e3b341',s:'#ee9b40'};
 // name, area, s, y, z, length, height, width, hue, note
-const COMP=[['Service battery','eng',6.25,-.1,.06,.34,.23,.21,'p','Lithium, 140 Ah. Feeds the switchboard through the main switch, and the heater and autopilot directly.'],
-['Engine battery','eng',6.06,-.13,-.19,.155,.135,.105,'p','Lithium, 10 Ah. Feeds the starter. Charges from the alternator only when the batteries are joined.'],
-['Alternator','eng',6.62,.12,.15,.16,.16,.16,'c','On the Volvo D1-20. Wired to the service battery.'],
+const COMP=[['Service battery','eng',6.32,-.1,-.19,.34,.23,.21,'p','Lithium, 140 Ah. Just behind the engine battery, in the same blue box with a lid. Feeds the switchboard through the main switch, and the heater and autopilot directly.'],
+['Engine battery','eng',6.05,-.13,-.19,.155,.135,.105,'p','Lithium, 10 Ah. In the blue box, in front of the service battery. Feeds the starter. Charges from the alternator only when the batteries are joined.'],
+['Alternator','eng',6.64,.12,-.2,.16,.16,.16,'c','On the port side of the Volvo D1-20. Wired to the service battery.'],
 ['Bilge pump','eng',5.78,-.27,0,.13,.12,.12,'l','In front of the stairs on the centreline, below the floorboards.'],
 ['Switchboard and meters','nav',5.2,.92,1.27,.24,.36,.03,'p','Outboard of the chart table. The autopilot breaker is behind it.'],
 ['VHF, ICOM 25 W','nav',5.52,.83,1.28,.17,.07,.05,'r','On the panel aft of the switchboard.'],
@@ -536,9 +565,9 @@ const COMP=[['Service battery','eng',6.25,-.1,.06,.34,.23,.21,'p','Lithium, 140 
 ['Solar regulator','port',7.75,.38,-.32,.12,.1,.05,'c','Victron, close to the centreline. Sits between the solar socket and the service battery.'],
 ['nke pad','port',8.1,.42,-.3,.12,.12,.04,'n','Close to the centreline. Wired to the Topline bus.'],
 ['Heater air outlet','port',9.24,.5,-.72,.03,.12,.12,'l','On the aft bulkhead.'],
-['Shore charger','stb',7.62,.7,1.18,.2,.16,.08,'c','Charges both batteries.'],
-['230 V box with RCD','stb',7.92,.7,1.18,.14,.16,.08,'s','Between the shore socket and the charger.'],
-['EFOY 150 BT fuel cell','stb',8.45,.62,1.05,.44,.28,.2,'c','On its shelf. The 20 A fuse is beside the shore charger.'],
+['Shore charger','stb',7.72,.4,.33,.2,.16,.08,'c','Close to the centreline. Charges both batteries.'],
+['230 V box with RCD','stb',7.99,.4,.33,.14,.16,.08,'s','Close to the centreline, between the shore socket and the charger.'],
+['EFOY 150 BT fuel cell','stb',8.42,.36,.4,.44,.28,.2,'c','On its shelf, close to the centreline. The 20 A fuse is beside the shore charger.'],
 ['Gyropilot 2','stb',9.0,.72,1.02,.2,.16,.07,'n','Power comes straight from the service battery through its own breaker.'],
 ['Remote receiver','stb',8.82,.72,1.02,.08,.09,.04,'n','Beside the Gyropilot. Receives the two wireless remotes.'],
 ['nke barometer','stb',8.82,.86,1.02,.08,.08,.04,'n','Wired to the Topline bus.'],
@@ -548,7 +577,7 @@ const COMP=[['Service battery','eng',6.25,-.1,.06,.34,.23,.21,'p','Lithium, 140 
 ['Cockpit speaker','aft',8.55,.84,-.93,.1,.1,.04,'r','Port side. Switched by "HP" on the panel.'],
 ['Heater unit','aft',9.43,.36,-.75,.13,.13,.32,'l','Eberspächer, in the lazarette, port side, mounted to the bulkhead. Fed straight from the service battery.'],
 ['Autopilot drive','aft',9.72,.42,.35,.08,.08,.36,'n','Below the aft cockpit floor by the rudder link bar.'],
-['Rudder angle sensor','aft',9.86,.42,-.25,.07,.07,.07,'n','By the rudder link bar.'],
+['Rudder angle sensor','aft',9.57,.42,.35,.07,.07,.07,'n','Just in front of the autopilot drive.'],
 ['nke GPS','aft',10.1,1.66,1.42,.08,.05,.08,'n','On the starboard pushpit.'],
 ['Multidisplays, two','mast',4.24,2.1,0,.05,.32,.18,'n','Aft face of the mast.'],
 ['Carbowind HR','mast',3.08,16.05,0,.1,.12,.1,'n','Masthead wind sensor.'],
@@ -559,14 +588,14 @@ const COMP=[['Service battery','eng',6.25,-.1,.06,.34,.23,.21,'p','Lithium, 140 
 COMP[42][2]=4.09+(15.2-1.6)*.0555-.26;
 const WM={},WR={};let WA=null,WS=-1;
 function wiring(){const top=[4.85,15.2,0],mb=[4.1,1.6,0],pb=[4.09,-.3,0],uf=[3.8,-.29,.2],bk=[3.6,0,.78],b2=[4.8,.02,.98],F=[5.9,-.28,.1],E=[6.4,-.2,.16],N0=[5.35,-.18,.55],N1=[5.35,.02,1.1],N2=[5.3,.5,1.28],SB=[5.2,.78,1.3],JB=[5.86,.86,1.38],mast=[top,[4.55,9.8,0],[4.3,5.4,0],mb,pb,uf];
- const R=[['supply',[[6.25,.02,.06],[6.4,.1,-.2],[6.62,.32,-.35]]],['supply',[[6.62,.3,-.33],[6.4,-.14,-.12],F,N0,N1,N2,SB]],['supply',[[6.1,-.08,-.19],[6.45,.12,-.3],[6.8,.32,-.35]]],
+ const R=[['supply',[[6.34,.02,-.2],[6.46,.16,-.29],[6.62,.32,-.35]]],['supply',[[6.62,.3,-.33],[6.4,-.14,-.12],F,N0,N1,N2,SB]],['supply',[[6.05,-.06,-.19],[6.12,.09,-.23],[6.5,.12,-.31],[6.8,.32,-.35]]],
  ['supply',[SB,[5.0,.2,1.15],b2,bk,uf,pb,mb,[4.3,5.4,0],[4.55,9.8,0],top]],['supply',[uf,[3.72,-.24,.28]]],['supply',[SB,[5.0,.88,1.32],[4.75,.9,1.27],[3.95,.9,1.17],[3.15,.9,1.03],[2.93,.98,.92],[2.78,1.16,.45],[2.62,1.26,.06]]],
  ['supply',[SB,N2,N1,N0,F,E,[7.3,-.06,.45],[7.55,.3,.8],[8.7,.45,.98],[9,.68,1.0]]],['supply',[[9,.66,1],[9.3,.44,.8],[9.72,.44,.45]]],
- ['supply',[[6.3,-.02,-.02],[6.9,-.12,-.4],[7.5,.25,-.75],[9.2,.3,-.85],[9.43,.36,-.78]]],['supply',[F,[5.78,-.27,.03]]],['supply',[SB,[5.02,.85,1.35],[4.8,.86,1.31]]],['supply',[SB,[5.08,1.0,1.26],[4.98,1.3,.86],[4.92,1.56,.4],[4.9,1.62,0],[4.92,1.56,-.4],[4.96,1.3,-.86],[4.9,1.0,-1.22],[4.8,.86,-1.31]]],['supply',[[5.5,.05,-.82],[5.72,-.18,-.5],[6.1,-.24,-.2],E]],
- ['charge',[[7.62,.64,1.16],[7.5,.25,.9],[7.1,-.06,.42],[6.4,-.1,.18],[6.27,0,.1]]],['charge',[[6.4,-.1,.18],[6.2,.03,-.08],[6.08,-.06,-.19]]],['charge',[[8.3,.5,1.02],[7.8,.3,.95],[7.5,.25,.9]]],['charge',[[7.75,.54,-.3],[7.75,.42,-.32]]],['charge',[[7.75,.34,-.32],[7.4,.1,-.35],[6.9,-.08,-.35],[6.3,-.02,.02]]],['charge',[[6.62,.12,.15],[6.42,.06,.12],[6.28,.02,.08]]],
- ['shore',[[9.02,.84,.97],[8.8,1.0,1.12],[8.2,.98,1.2],[7.92,.76,1.18]]],['shore',[[7.88,.68,1.2],[7.68,.68,1.2]]],
+ ['supply',[[6.42,.02,-.22],[6.9,-.12,-.4],[7.5,.25,-.75],[9.2,.3,-.85],[9.43,.36,-.78]]],['supply',[F,[5.78,-.27,.03]]],['supply',[SB,[5.02,.85,1.35],[4.8,.86,1.31]]],['supply',[SB,[5.08,1.0,1.26],[4.98,1.3,.86],[4.92,1.56,.4],[4.9,1.62,0],[4.92,1.56,-.4],[4.96,1.3,-.86],[4.9,1.0,-1.22],[4.8,.86,-1.31]]],['supply',[[5.5,.05,-.82],[5.72,-.18,-.5],[6.1,-.24,-.2],E]],
+ ['charge',[[7.7,.33,.32],[7.5,.12,.28],[7.1,-.12,.26],[6.66,-.12,.2],[6.5,.05,.0],[6.36,.03,-.16]]],['charge',[[6.5,.05,.0],[6.25,.08,-.08],[6.06,-.05,-.18]]],['charge',[[8.24,.24,.33],[7.95,.21,.31],[7.7,.2,.31],[7.5,.12,.28]]],['charge',[[7.75,.54,-.3],[7.75,.42,-.32]]],['charge',[[7.75,.34,-.32],[7.4,.1,-.35],[6.9,-.08,-.35],[6.55,.02,-.27],[6.38,.02,-.19]]],['charge',[[6.62,.1,-.2],[6.5,.09,-.2],[6.36,.02,-.19]]],
+ ['shore',[[9.02,.84,.97],[9.2,.72,.95],[9.25,.52,.8],[9.25,.42,.5],[9.22,.4,.26],[9.0,.42,.2],[8.5,.44,.2],[8.18,.44,.24],[8.02,.42,.31]]],['shore',[[7.95,.42,.33],[7.76,.42,.33]]],
  ['data',[[4.62,15.3,0],...mast,bk,b2,[5.0,.25,1.18],[5.35,.6,1.36],JB]],['data',[[4.22,1.98,0],[4.13,1.68,0],mb]],['data',[bk,[3.05,.06,.64]]],['data',[bk,[3.82,.03,.72]]],['data',[uf,[3.72,-.22,.1]]],
- ['data',[JB,[5.5,.45,1.3],N1,N0,F,E,[7.3,-.06,.5],[7.55,.32,.84],[8.7,.48,1.0],[8.95,.7,1.0]]],['data',[[8.7,.48,1.0],[8.82,.84,1.02]]],['data',[[8.95,.68,1],[9.3,.46,.7],[9.72,.44,.0],[9.86,.42,-.22]]],['data',[[9.1,.6,1.1],[9.6,.8,1.32],[10.08,1,1.42],[10.1,1.62,1.42]]],
+ ['data',[JB,[5.5,.45,1.3],N1,N0,F,E,[7.3,-.06,.5],[7.55,.32,.84],[8.7,.48,1.0],[8.95,.7,1.0]]],['data',[[8.7,.48,1.0],[8.82,.84,1.02]]],['data',[[8.95,.68,1],[9.3,.46,.72],[9.46,.43,.45],[9.57,.42,.36]]],['data',[[9.1,.6,1.1],[9.6,.8,1.32],[10.08,1,1.42],[10.1,1.62,1.42]]],
  ['data',[E,[6.95,-.1,-.36],[7.5,.14,-.36],[7.95,.32,-.33],[8.1,.42,-.3]]],['data',[[7.07,1.36,-.6],[6.98,1.53,-.55],[6.9,1.62,-.25],[6.88,1.63,.25],[6.85,1.52,.62],[6.65,1.24,.93],[6.35,1.03,1.24],[6.05,.93,1.36],JB]],['data',[[7.07,1.36,.6],[6.95,1.5,.6],[6.85,1.52,.62]]],['data',[[8.55,.8,-.96],[8.95,.55,-1.12],[9.4,.2,-.8],[9.42,.17,0],[9.32,.17,.3],[8.95,.08,.14],[8.2,-.1,.08],[7.3,-.2,.1],E,F,N0,N1,[5.45,.45,1.3],[5.52,.8,1.31]]],
  ['ant',[[5.0,15.25,0],...mast,bk,b2,[5.0,.25,1.2],[5.3,.55,1.36],[5.68,.72,1.38]]]];
  const off={supply:[0,0],charge:[.0,-.035],data:[.035,.012],ant:[.03,.05],shore:[.02,0]};
@@ -575,7 +604,7 @@ function wiring(){const top=[4.85,15.2,0],mb=[4.1,1.6,0],pb=[4.09,-.3,0],uf=[3.8
   const seg=(a,b)=>{const n=Math.max(2,Math.ceil((b-a)*L*9)),sub=new T.CatmullRomCurve3(range(a,b,n).map(u=>c.getPointAt(Math.min(1,u))));const m=new T.Mesh(new T.TubeGeometry(sub,n*2,k==='supply'?.013:.011,8),WM[k]);m.renderOrder=10;WR[k].add(m)};
   if(guess){const n=Math.max(2,Math.round(L/.13));for(let i=0;i<n;i++)seg(i/n,(i+.55)/n)}else seg(0,1)}
  COMP.forEach((c,i)=>{const[n,,s,y,z,l,h,w,u]=c,m=()=>M(HUE[u],.45,0,{emissive:HUE[u],emissiveIntensity:.12,transparent:true}),mat=m();c.m=[];for(const zz of n.startsWith('Multigraphics')?[z,-z]:[z]){const o=new T.Mesh(new T.BoxGeometry(l,h,w),mat);o.position.copy(V(s,y,zz));if(c[10])o.rotation.y=c[10];o.userData.c=i;o.renderOrder=11;G.wire.add(o);c.m.push(o)}});
- G.wire.visible=false;
+ battBox(G.wire);G.wire.visible=false;
  $('wk').innerHTML=Object.entries(KIND).map(([k,v])=>`<button id="wk-${k}" aria-pressed="true"><i style="background:${v[1]}"></i>${v[0]}</button>`).join('');for(const k in KIND)$('wk-'+k).onclick=e=>{WR[k].visible=!WR[k].visible;$('wk-'+k).setAttribute('aria-pressed',WR[k].visible)};
  $('wa').innerHTML=`<button id="wa-all" aria-pressed="true">Whole boat</button>`+Object.entries(AREA).map(([k,v])=>`<button id="wa-${k}" aria-pressed="false">${v[0]}</button>`).join('');$('wa-all').onclick=()=>pick(null,-1,1);for(const k in AREA)$('wa-'+k).onclick=()=>pick(k,-1,1);
  $('wl').onclick=e=>{const b=e.target.closest('button');if(b){const i=+b.dataset.c;pick(COMP[i][1],i===WS?-1:i,COMP[i][1]!==WA)}};
@@ -664,13 +693,13 @@ const SAFE=()=>{const P=ITEMS[5][3],Q=ITEMS[6][3];return[
 ['Main battery switch','fire','Port rear cabin, by the stairs','Turn off to isolate the batteries.',6.62,.32,-.36,'sw'],
 ['Manual bilge pump','flood','Cockpit, port side, aft','No loose handle to find: it is built into the lid.',9.35,.86,-1.02,'pump'],
 ['Electric bilge pump','flood','In front of the stairs','Centreline, below the floorboards.',5.78,-.27,0,'epump'],
-['High-flow electric pump','flood','Starboard rear cabin, next to the EFOY','A valve switches it between a 7 m hose you aim by hand and the ballast transfer pipe.',8.1,.55,1.0,'hpump'],
+['High-flow electric pump','flood','Starboard rear cabin, next to the EFOY','A valve switches it between a 7 m hose you aim by hand and the ballast transfer pipe.',8.42,.34,.68,'hpump'],
 ['Buckets and sponge','flood','Lazarette, starboard, by the stern','About 1 m to starboard of the centreline.',9.98,.42,1.0,'buckets'],
 ['Plug, log and depth sensors','flood','Ahead of the keel, below the floorboards','Tied beside the fittings.',3.6,hullY(3.6,.08)+.1,.08,'plug2'],
 ['Plug, sink','flood','Below the pentry sink','Tied beside the through-hull.',5.4,hullY(5.4,.86)+.1,-.86,'plug'],
 ['Plug, ballast intake','flood','Engine bay','Tied beside the through-hull.',6.55,hullY(6.55,.2)+.1,.2,'plug'],
 ['Plug, toilet','flood','Next to the toilet, just aft of the starboard ballast','Tied beside the through-hull.',7.42,hullY(7.42,.98)+.1,.98,'plug'],
-['Plug, toilet rinse water','flood','Just aft of the shore charger','Tied beside the intake.',7.8,hullY(7.8,.8)+.1,.8,'plug'],
+['Plug, toilet rinse water','flood','Starboard rear cabin, below the shore charger','Tied beside the intake.',7.72,hullY(7.72,.33)+.1,.33,'plug'],
 ['EPIRB','leave','Aft of the pentry, port','ACR, mounted on the bulkhead.',6.26,.95,-.92,'epirb'],
 ['Liferaft','leave','Lazarette, centre','Sea Safe, 8 persons, in a valise. Aboard for category 2 races only.',9.86,.34,0,'raft'],
 ['Grab bag','leave','Port rear cabin','On top of the ballast tank. Holds the handheld VHF.',7.13,P+.14,-1.2,'grab'],
@@ -758,7 +787,7 @@ function pickS(a,i,move){NA=a;NS=i;for(const k of['all',...Object.keys(NEED)])$(
  $('nl').innerHTML=Object.entries(NEED).filter(([k])=>!a||k===a).map(([k,v])=>`<h3>${v[0]}</h3>`+SF.map((c,j)=>c[1]===k?`<button id="nf${j}" data-f="${j}" aria-pressed="${j===i}">${c[0]}<small>${c[2]}${c[3]?'. '+c[3]:''}</small></button>`:'').join('')).join('');
  labels();if(move)go(a?NEED[a][2]:HOME.safe)}
 let seatY=()=>1;
-let fly=null;const VIEW={Port:[0,6.4,-39,0,6.4,0],Bow:[39,7,-.01,0,6.4,0],Stern:[-39,7.5,-.01,0,6.4,0],Top:[-.01,34,0,-.2,0,0],Quarter:[21,9.5,-33,-.1,6.7,0],Underwater:[2.4,-3,-10.5,-2.1,-.8,0],Masthead:[2.6,16.2,-2.6,.12,15.72,0],Deck:[-8.4,5.4,-7,-1.6,1.1,0]};
+let fly=null;const VIEW={Port:[0,6.4,-39,0,6.4,0],Bow:[39,7,-.01,0,6.4,0],Stern:[-39,7.5,-.01,0,6.4,0],Top:[-.01,34,0,-.2,0,0],Quarter:[21,9.5,-33,-.1,6.7,0],Underwater:[2.4,-3,-10.5,-2.1,-.8,0],Propeller:[-5,-1.6,-3.1,-2.8,-.85,0],Masthead:[2.6,16.2,-2.6,.12,15.72,0],Deck:[-8.4,5.4,-7,-1.6,1.1,0]};
 const HOME={sail:VIEW.Quarter,size:[11,7,-39,-.3,6.3,0],inside:[4.2,6.6,-9.4,-.9,.1,0],wire:[3.4,6.4,9.8,-1.5,.3,0],safe:[-8.2,9.4,-8.6,-1.1,.35,0]};
 function go(v,now){const far=v[5]===0&&Math.hypot(v[0]-v[3],v[2])>20,a=stage.clientWidth<600?Math.max(.9,cam.aspect):cam.aspect,k=Math.max(far?(a<.62?1.0:1):1,mode==='inside'||mode==='wire'&&!WA||mode==='safe'&&!NA||!far?Math.max(1,1.25/a):Math.max(1,.62/a)),t=new T.Vector3(v[3],v[4],v[5]),p=new T.Vector3(v[0],v[1],v[2]).sub(t).multiplyScalar(k).add(t);if((v===VIEW.Masthead||v===VIEW.Deck)&&mode==='sail')for(const q of[t,p])q.applyAxisAngle(new T.Vector3(1,0,0),lee*rad(heel));if(now||still){cam.position.copy(p);ctl.target.copy(t);ctl.update()}else fly={a:cam.position.clone(),b:p,c:ctl.target.clone(),d:t,t:0}}
 let LAB=[];
