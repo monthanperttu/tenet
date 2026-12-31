@@ -259,17 +259,17 @@ function lineSail(q,tack,dir,a0,tw,camb,key,name){ // sail on a stay: tack point
 // leech follows the spinnaker's with an open, even slot between them
 const TRIM={A:[25,10],a:[25,10],V:[42,11],6:[34,9],S:[34,9],5:[40,10]};
 function setSails(){while(G.sails.children.length){const o=G.sails.children[0];o.geometry.dispose();G.sails.remove(o)}
- const f=FLY[S.fly],j=JIB[S.jib],spin=f&&f.sp,[bs,tws0]=spin?TRIM[CODE[S.fly]]||[36,10]:[0,9],boom=!S.main?0:spin?bs:f&&f.fly?16:3,ba=rad(boom);
+ const f=FLY[S.fly],j=JIB[S.jib],spin=f&&f.sp,[bs,tws0]=spin?TRIM[CODE[S.fly]]||[36,10]:[0,9],tA=twaNow(),boom=!S.main?0:spin?bs+Math.max(-6,Math.min(6,.25*(tA-({A:115,a:132,V:140,6:148,S:133,5:145}[CODE[S.fly]]||140)))):f&&f.fly?lin([[65,8],[95,16],[125,27],[170,45]],Math.max(65,tA)):lin([[45,3],[60,7],[80,16],[100,27],[120,38],[150,56],[180,70]],Math.max(45,tA)),ba=rad(boom);
  // boom and mainsheet
  const by=2.66,g0=V(ms(by)+.1,by-.09,0),dir=new T.Vector3(-Math.cos(ba),0,lee*Math.sin(ba)),end=g0.clone().addScaledVector(dir,4.62),bm=add(G.sails,new T.CylinderGeometry(.065,.075,4.62,16),M('#1a1b1f',.3,.1),'Boom');bm.position.copy(g0).lerp(end,.5);bm.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir);
  const sh=(a,b,r=.007,m=mRope)=>tube(G.sails,[a,b],r,m,'Sheet');sh(g0.clone().addScaledVector(dir,4.35),V(9.45,.74,boom>10?lee*.7:0),.014);
  if(S.main){const q=MAIN[S.main],wf=W(q.w),rows=[];for(let i=0;i<=NR+8;i++){const t=i/(NR+8),y=by+q.P*t,w=wf(t),al=ba+rad(tws0*t),d=new T.Vector3(-Math.cos(al),0,lee*Math.sin(al)),no=new T.Vector3(Math.sin(al),0,lee*Math.cos(al)),L=V(ms(y)+.09,y,0),r=[];for(let k=0;k<=NC;k++){const c=k/NC;r.push(L.clone().addScaledVector(d,w*c).addScaledVector(no,w*cam8(c)*(.03+.09*Math.min(1,t*4))))}rows.push(r)}putSail(rows,'main','#24262c','','Mainsail');if(q.cut){const e=rows[0][NC],o=rows[0][0],R=q.cut>2?.12:.07,m=M('#24262c',.8),n=9;add(G.sails,new T.TubeGeometry(new T.CatmullRomCurve3(range(0,1,n).map(t=>o.clone().lerp(e,t*.97+.01).add(new T.Vector3(0,.02+.012*(Math.round(t*n)%2),lee*.03)))),40,R,10),m,'Reefed cloth');sh(e,g0.clone().addScaledVector(dir,4.45),.006)}}
  const stay0=V(.1,1.22,0),stay1=V(ms(13.94)-.08,13.94,0),sd=stay1.clone().sub(stay0).normalize();
- if(j){const c=lineSail(j,stay0.clone().addScaledVector(sd,.1+(j.up||0)),sd,10,8,.12,S.jib==='STO'?'storm':'jib'+(j.b?'b':''),j.n);sh(c,V(4.5,1.28,lee*.92))}
+ if(j){const c=lineSail(j,stay0.clone().addScaledVector(sd,.1+(j.up||0)),sd,lin([[45,10],[70,15],[100,25],[130,35],[180,45]],Math.max(45,tA)),8,.12,S.jib==='STO'?'storm':'jib'+(j.b?'b':''),j.n);sh(c,V(4.5,1.28,lee*.92))}
  // bowsprit slides out for the flying sails, starboard of the stem
  const out=f&&!f.ss,tipS=out?-1.37:-.12;tube(G.sails,[V(.6,1.1,.26),V(tipS,1.1,.26)],.058,mBlack,'Bowsprit');if(out)tube(G.sails,[V(tipS+.05,1.06,.26),V(.03,.5,0)],.005,mSteel,'Bobstay');
  const head=f&&f.frac?V(ms(14.05)-.12,14.05,0):V(ms(15.1)-.12,15.1,0);
- if(f&&f.fly){const t=V(-1.33,1.32,.26),d=head.clone().sub(t).normalize(),c=lineSail({...f,r:f.r||.35},t,d,17,13,.13,'code',f.n);sh(t.clone().addScaledVector(d,f.l),head,.005,mGrey);sh(c,V(8.6,1.12,lee*1.45))}
+ if(f&&f.fly){const t=V(-1.33,1.32,.26),d=head.clone().sub(t).normalize(),c=lineSail({...f,r:f.r||.35},t,d,lin([[60,14],[95,17],[125,25],[170,34]],Math.max(60,tA)),13,.13,'code',f.n);sh(t.clone().addScaledVector(d,f.l),head,.005,mGrey);sh(c,V(8.6,1.12,lee*1.45))}
  if(f&&(f.ss||f.plus)){const t=V(.95,1.4,0),d=V(ms(13)-.1,13,0).sub(t).normalize();sh(lineSail({...FLY.SSSA,r:.3},t,d,24,14,.13,'sss','Spinnaker staysail'),V(6,1.2,lee*1.3))}
  if(spin){const P=SPIN[f.frac||f.tight?'A3':S.fly.startsWith('A2')?'A2':S.fly==='A5A'?'A5':'A15'];let t0=V(-1.33,1.45,.26);const L0=head.distanceTo(t0);if(L0>f.u*.985)t0.lerp(head,1-f.u*.985/L0);const L=head.distanceTo(t0),k=L*Math.sqrt(Math.max(0,f.u/L-1)*.405),cy=t0.y+Math.max(.7,(f.u-f.e)*(P.ck||.42)),rows=[],N=46,n=36,turn=curve(P.turn);
   tube(G.sails,[V(-1.35,1.12,.26),t0],.006,mRope,'Tack line');
@@ -289,7 +289,7 @@ function setSails(){while(G.sails.children.length){const o=G.sails.children[0];o
   tube(G.sails,rows.map(q=>q[0].clone()),.012,P.edge,'Luff tape');tube(G.sails,rows.map(q=>q[n].clone()),.01,P.edge,'Leech tape');
   sh(rows[0][n],V(9.6,1.05,lee*1.45),.006);sh(rows[0][n],V(-1.4,1.15,.26),.004)}
  const v=boat.getObjectByName('vang');if(v){v.rotation.y=0}
- const L=[MAIN[S.main],j,f].filter(Boolean);$('area').textContent=L.reduce((a,b)=>a+b.a,0).toFixed(1);$('sailinfo').innerHTML=L.map(q=>`<dt>${q.n}</dt><dd>${q.a.toFixed(2)} m²</dd>`).join('')||'<dt>No sails set</dt><dd>0 m²</dd>';
+ const L=[MAIN[S.main],j,f].filter(Boolean);$('area').textContent=L.reduce((a,b)=>a+b.a,0).toFixed(1);$('ownv').textContent=L.length?$('area').textContent+' m²':'none';$('sailinfo').innerHTML=L.map(q=>`<dt>${q.n}</dt><dd>${q.a.toFixed(2)} m²</dd>`).join('')||'<dt>No sails set</dt><dd>0 m²</dd>';
  for(const k of['main','jib','fly'])$('s-'+k).value=S[k]}
 // ---------- wind, ideal angle and heel, centre of gravity ----------
 // Crossover chart: "Tenet sail crossover chart 2025 (with A3) v1.0". One letter per 5° of true wind angle, 35° to 170°.
@@ -317,13 +317,18 @@ const KN=range(4,35,31);
 // ---------- sail sets on the chart at this wind, shown as a selector over the picture ----------
 const SHORT={1:'J1',2:'J2',3:'J3',r:'J3 reefed',T:'Jib top + J2',C:'Code 65',A:'A3',a:'A3 reefed',V:'A1.5',6:'A2',S:'A2 + staysail',5:'A5'},setKey=s=>s.main+'|'+s.jib+'|'+s.fly;
 let course=39; // true wind angle held while the wind slider moves
+// the angle picked with the slider; null means the ideal angle for the sails that are set
+let aSet=null;
+function nearest(w,a){return sets(w).sort((x,y)=>gap(x,a)-gap(y,a))[0].s}
+// turn the wind: the sails follow the chart, and are trimmed again every 5 degrees
+function steer(a){const was=Math.round(twaNow()/5);aSet=course=a;const k=setKey(S);if(!fixed())S={...nearest(tws,a)};if(setKey(S)!==k||Math.round(a/5)!==was)setSails();setWind(tws,!fixed())}
 function sets(w){const r=XO[rowOf(w)],o=new Map();for(let i=0;i<28;i++){const a=35+5*i,c=r[i],s={main:mainAt(w,a),jib:SAILOF[c][0],fly:SAILOF[c][1]},k=setKey(s);if(!o.has(k))o.set(k,{k,s,c,runs:[]});const q=o.get(k).runs,l=q[q.length-1];l&&l[1]===a-5?l[1]=a:q.push([a,a])}return[...o.values()]}
 const gap=(o,a)=>Math.min(...o.runs.map(([u,v])=>Math.max(u-a,a-v,0)));
 function wear(s){if(setKey(s)!==setKey(S)){S={...s};setSails()}}
 const fixed=()=>PRE.find(p=>setKey(p[1])===setKey(S));
 // storm sails and no sails stay as chosen while the wind changes; the chart sets follow the wind
 function preset(p,w){wear(p[1]);heel=p[3](w);$('heel').value=heel;setWind(w)}
-function follow(w){const p=fixed();if(p)return preset(p,w);wear(sets(w).sort((a,b)=>gap(a,course)-gap(b,course))[0].s);setWind(w,true)}
+function follow(w){const p=fixed();if(p)return preset(p,w);tws=w;if(aSet!==null)course=aSet;wear(nearest(w,course));setWind(w,true)}
 const hold=()=>{const q=ideal(tws);if(q)course=q.twa};
 // on a phone the picture moves up so the selector does not cover the hull
 // a taller picture shows a wider field, so the boat keeps its width; under sail it also grows a little
@@ -346,34 +351,37 @@ function picker(){const el=$('sets'),was=!el.hidden;el.hidden=mode!=='sail';stag
  more()}
 // the row fades at the end while there is more to scroll to
 function more(){const el=$('sets');el.classList.toggle('more',el.scrollWidth-el.clientWidth-el.scrollLeft>6)}
-function setWind(w,snap){tws=w;$('tws').value=w;const q=ideal(w);if(snap&&q){heel=Math.round(heelAt(w,q.twa));$('heel').value=heel}windView()}
-function windView(){const q=ideal(tws),el=(id,t)=>$(id).textContent=t;el('twsv',tws+' kn');el('heelv',heel+'°');const code=S.fly?CODE[S.fly]:CODE[S.jib],hq=q&&Math.round(heelAt(tws,q.twa));
- el('tgtA',q?q.up||q.dn?`${Math.round(q.twa)}°`:q.lo===q.hi?`${q.lo}°`:`${q.lo} to ${q.hi}°`:'–');el('tgtH',q?`${hq}°`:'–');const sp=q&&speedAt(tws,q.twa),vm=q&&(q.up||q.dn)?Math.abs(sp*Math.cos(rad(q.twa))):0;for(const k of['tgtS','dsp'])el(k,q?`${sp.toFixed(1)} kn`:'–');el('tgtV',vm?`${vm.toFixed(1)} kn`:'–');el('tgtVl',q&&q.dn?'VMG downwind':'VMG upwind');$('tgtVb').style.visibility=vm?'visible':'hidden';
+function setWind(w,snap){tws=w;$('tws').value=w;const q=ideal(w);if(snap&&q){heel=Math.round(heelAt(w,twaNow()));$('heel').value=heel}windView()}
+function windView(){const q=ideal(tws),aN=twaNow(),el=(id,t)=>$(id).textContent=t;el('twsv',tws+' kn');el('heelv',heel+'°');el('heels',heel+'°');const code=S.fly?CODE[S.fly]:CODE[S.jib],hq=q&&Math.round(heelAt(tws,aN));el('twav',Math.round(aN)+'°');$('twa').value=Math.round(aN);$('aideal').disabled=!q||aSet===null;
+ el('tgtA',q?q.up||q.dn?`${Math.round(q.twa)}°`:q.lo===q.hi?`${q.lo}°`:`${q.lo} to ${q.hi}°`:'–');el('tgtH',q?`${hq}°`:'–');const sp=q&&speedAt(tws,aN),pin=q&&q.up&&aN<q.twa-1,vm=q&&!pin&&(aSet===null?q.up||q.dn:aN<=65||aN>=115)?Math.abs(sp*Math.cos(rad(aN))):0;for(const k of['tgtS','dsp'])el(k,q?`${pin?'under ':''}${sp.toFixed(1)} kn`:'–');el('tgtV',vm?`${vm.toFixed(1)} kn`:'–');el('tgtVl',aN>90?'VMG downwind':'VMG upwind');$('tgtVb').style.visibility=vm?'visible':'hidden';
  const all=KN.filter(w=>cells(w).length),up=KN.filter(w=>cells(w).some(a=>a<=45)),any=all.length>0;
  el('rng',any?spans(up.length?up:all):'Not on your chart');el('rngs',any&&up.length&&up.length<all.length?`Upwind. Reaching: ${spans(all)}.`:any?up.length?'Upwind and reaching.':'':code||S.jib==='J2R'||S.jib==='STO'?S.main?'This set of sails is not on the crossover chart.':'The crossover chart always has the mainsail up.':'Set a headsail or flying sail.');
- el('tgtN',q?tws<6?'Heel is the figure for 6 kn, the lowest in the ORC guide.':tws>24?`Heel is the figure for 24 kn, the highest in the ORC guide.${q.up?' So is the angle.':''}`:'':any?`Outside this set's range at ${tws} kn.`:'');
- $('hideal').disabled=!q;chart(q);picker();dials(q,hq);cog();wedge(q);seaText()}
-// ---------- crossover chart: this set's cells are filled, and a tap picks the wind and the sails ----------
-const XW=[2,...range(4,35,31)];
-function chart(q){const cw=10,chh=6.4,x0=26,y0=4,H=XW.length*chh,yy=i=>y0+H-(i+1)*chh;let o='',k0=S.fly?CODE[S.fly]:CODE[S.jib];
- XW.forEach((w,i)=>{const r=XO[rowOf(w)];let a=0;while(a<28){let b=a;const t=r[a]===k0&&mainAt(w,35+5*a)===S.main;while(b+1<28&&(r[b+1]===k0&&mainAt(w,40+5*b)===S.main)===t)b++;if(t)o+=`<rect x="${x0+a*cw}" y="${yy(i).toFixed(1)}" width="${(b-a+1)*cw}" height="${chh+.6}" class="on"/>`;a=b+1}});
- // borders between sails
- let p='';const id=(i,a)=>i<0||i>=XW.length||a<0||a>27?null:XO[rowOf(XW[i])][a]+mainAt(XW[i],35+5*a);for(let i=0;i<XW.length;i++)for(let a=0;a<28;a++){const c=id(i,a);if(a<27&&id(i,a+1)!==c)p+=`M${x0+(a+1)*cw} ${yy(i).toFixed(1)}v${chh}`;if(i<XW.length-1&&id(i+1,a)!==c)p+=`M${x0+a*cw} ${yy(i).toFixed(1)}h${cw}`}
+ el('tgtN',q&&q.up&&aN<q.twa-1?`${Math.round(aN)}° is closer to the wind than her ideal ${Math.round(q.twa)}°, so she slows down and loses VMG.`:q?tws<6?'Heel is the figure for 6 kn, the lowest in the ORC guide.':tws>24?`Heel is the figure for 24 kn, the highest in the ORC guide.${q.up?' So is the angle.':''}`:'':any?`Outside this set's range at ${tws} kn.`:'');
+ $('hideal').disabled=!q;chart(q,aN);picker();dials(q,hq);cog();wedge(q);seaText()}
+// ---------- crossover chart in the colours of the owner's own chart; this set's cells are outlined, and a tap picks the wind and the sails ----------
+const XW=[2,...range(4,35,31)],XC={1:['J1','#bfefad'],2:['J2','#a0f5eb'],3:['J3','#66c6ff'],r:['J3r','#5ba6d8'],T:['JT','#99d9ff'],C:['C65','#a0e886'],A:['A3','#fced83'],a:['A3r','#ded077'],V:['A1.5','#fcdeed'],6:['A2','#f59eca'],S:['A2S','#d78bb0'],5:['A5','#ef5fa7']};
+function chart(q,aN){const cw=10,chh=6.4,x0=26,y0=4,n=XW.length,H=n*chh,yy=i=>y0+H-(i+1)*chh,k0=S.fly?CODE[S.fly]:CODE[S.jib],at=(i,a)=>i<0||i>=n||a<0||a>27?'':XO[rowOf(XW[i])][a],rf=(i,a)=>mainAt(XW[i],35+5*a),on=(i,a)=>at(i,a)===k0&&rf(i,a)===S.main;
+ let o='',bd='',re='',ol='';const runs={};
+ for(let i=0;i<n;i++){let a=0;while(a<28){let b=a;const c=at(i,a);while(at(i,b+1)===c)b++;(runs[c]=runs[c]||[]).push([i,a,b-a+1]);o+=`<rect x="${x0+a*cw}" y="${yy(i).toFixed(1)}" width="${(b-a+1)*cw+.3}" height="${chh+.3}" fill="${XC[c][1]}"/>`;a=b+1}
+  for(let a=0;a<28;a++){const X=x0+a*cw,Y=yy(i),r=`M${X+cw} ${Y.toFixed(1)}v${chh}`,t=`M${X} ${Y.toFixed(1)}h${cw}`;if(a<27){if(at(i,a+1)!==at(i,a))bd+=r;if(rf(i,a+1)!==rf(i,a))re+=r}if(i<n-1){if(at(i+1,a)!==at(i,a))bd+=t;if(rf(i+1,a)!==rf(i,a))re+=t}
+   if(on(i,a)){if(a>26||!on(i,a+1))ol+=r;if(!a||!on(i,a-1))ol+=`M${X} ${Y.toFixed(1)}v${chh}`;if(i>n-2||!on(i+1,a))ol+=t;if(!i||!on(i-1,a))ol+=`M${X} ${(Y+chh).toFixed(1)}h${cw}`}}}
+ // each name sits in the middle of one of the widest rows of its area
+ const nm=Object.entries(runs).map(([c,l])=>{const w=Math.max(...l.map(u=>u[2])),av=l.reduce((t,u)=>t+u[0]*u[2],0)/l.reduce((t,u)=>t+u[2],0),u=l.filter(u=>u[2]>=w*.55&&u[0]<n-1).sort((x,y)=>Math.abs(x[0]-av)-Math.abs(y[0]-av))[0]||l[0];return`<text class="nm" x="${x0+(u[1]+u[2]/2)*cw}" y="${(yy(u[0])+chh/2+3.2).toFixed(1)}" text-anchor="middle">${XC[c][0]}</text>`}).join('');
  const iw=XW.indexOf(tws<4?2:tws),ly=yy(iw)+chh/2;
- $('xo').innerHTML=`<svg viewBox="0 0 310 ${H+24}" role="img" aria-label="Sail crossover chart: true wind angle across, wind speed up"><rect x="${x0}" y="${y0}" width="280" height="${H}" class="bg"/>${o}<path d="${p}" class="bd"/><path d="M${x0} ${ly}h280" class="now"/>${q?`<circle cx="${x0+(Math.max(35,Math.min(172,q.twa))-32.5)/5*cw}" cy="${ly}" r="4.5" class="dot"/>`:''}${[10,20,30].map(w=>`<text x="${x0-5}" y="${yy(XW.indexOf(w))+chh/2+4}" text-anchor="end">${w}</text>`).join('')}${[40,70,100,130,160].map(a=>`<text x="${x0+(a-32.5)/5*cw}" y="${y0+H+15}" text-anchor="middle">${a}°</text>`).join('')}</svg>`}
-// ---------- dials over the picture ----------
+ $('xo').innerHTML=`<svg viewBox="0 0 310 ${H+24}" role="img" aria-label="Sail crossover chart: true wind angle across, wind speed up"><g shape-rendering="crispEdges">${o}</g><path d="${bd}" class="bd"/><path d="${re}" class="rf"/><path d="${ol}" class="on"/>${nm}<path d="M${x0} ${ly}h280" class="now"/><circle cx="${x0+(Math.max(35,Math.min(172,aN))-32.5)/5*cw}" cy="${ly}" r="4.5" class="dot"/>${[10,20,30].map(w=>`<text x="${x0-5}" y="${yy(XW.indexOf(w))+chh/2+4}" text-anchor="end">${w}</text>`).join('')}${[40,70,100,130,160].map(a=>`<text x="${x0+((a-32.5)/5)*cw}" y="${y0+H+15}" text-anchor="middle">${a}°</text>`).join('')}</svg>`}
 function dials(q,hq){const sd=-lee,P=(a,r)=>[60+sd*r*Math.sin(rad(a)),62-r*Math.cos(rad(a))].map(v=>v.toFixed(1)),arc=(a,b,r,R)=>{const f=b-a>180?1:0,[A,B,c,d]=[P(a,R),P(b,R),P(b,r),P(a,r)],s=sd>0?1:0;return`M${A}A${R} ${R} 0 ${f} ${s} ${B}L${c}A${r} ${r} 0 ${f} ${1-s} ${d}Z`};
- let w='<circle cx="60" cy="62" r="46" class="ring"/><path d="M60 38C68 48 70 58 69 84H51C50 58 52 48 60 38Z" class="boat"/>';if(q){const[a,b]=[Math.max(0,q.lo-2.5),Math.min(180,q.hi+2.5)];w+=`<path d="${arc(a,b,41,51)}" class="band"/>`;const t=P(q.twa,56),e=P(q.twa,30),l=P(q.twa-9,40),r=P(q.twa+9,40);w+=`<path d="M${t}L${P(q.twa,38)}" class="ar"/><path d="M${e}L${l}L${r}Z" class="tip"/>`}
- $('dw').innerHTML=w;$('dwt').textContent=q?q.up||q.dn||q.lo===q.hi?`${Math.round(q.twa)}°`:`${q.lo}–${q.hi}°`:'–';
+ let w='<circle cx="60" cy="62" r="46" class="ring"/><path d="M60 38C68 48 70 58 69 84H51C50 58 52 48 60 38Z" class="boat"/>';const aN=twaNow();if(q)w+=`<path d="${arc(Math.max(0,q.lo-2.5),Math.min(180,q.hi+2.5),41,51)}" class="band"/>`;{const t=P(aN,56),e=P(aN,30),l=P(aN-9,40),r=P(aN+9,40);w+=`<path d="M${t}L${P(aN,38)}" class="ar"/><path d="M${e}L${l}L${r}Z" class="tip"/>`}
+ const one=q&&(q.up||q.dn||q.lo===q.hi),it=q?one?`${Math.round(q.twa)}°`:`${q.lo}–${q.hi}°`:'–',man=aSet!==null||!q;
+ $('dw').innerHTML=w;$('dwl').textContent=man?'Wind angle':'Ideal wind angle';$('dwt').textContent=man?`${Math.round(aN)}°`:it;$('dws').textContent=man&&q?(one?Math.abs(aN-q.twa)<=2:aN>=q.lo-2.5&&aN<=q.hi+2.5)?'on target':`ideal ${it}`:'';
  const Q=(a,r)=>[60+lee*r*Math.sin(rad(a)),70-r*Math.cos(rad(a))].map(v=>v.toFixed(1));let h=`<path d="M${Q(-32,50)}A50 50 0 0 ${lee>0?1:0} ${Q(32,50)}" class="arcl"/>`;for(const a of[-30,-20,-10,0,10,20,30])h+=`<path d="M${Q(a,a%30?47:45)}L${Q(a,53)}" class="tk"/>`;
  if(q){const a=Math.max(0,hq-2),b=hq+2,s=lee>0?1:0;h+=`<path d="M${Q(a,57)}A57 57 0 0 ${s} ${Q(b,57)}L${Q(b,44)}A44 44 0 0 ${1-s} ${Q(a,44)}Z" class="band"/>`}
  h+=`<g transform="rotate(${lee*heel} 60 70)"><path d="M60 70V18" class="ar"/><path d="M38 66C40 80 50 85 60 85S80 80 82 66Z" class="boat"/><path d="M58.5 85h3v14h-3z" class="boat"/></g>`;$('dh').innerHTML=h;$('dht').textContent=`${heel}°`;$('dhs').textContent=q?Math.abs(heel-hq)<=2?'on target':`ideal ${hq}°`:'heel now'}
 // ---------- wind angle drawn on the water, windward side ----------
-function wedge(q){if(!WG){WG=new T.Group();scene.add(WG)}while(WG.children.length){const o=WG.children[0];o.geometry.dispose();WG.remove(o)}WG.userData.lab=null;WG.visible=showW&&mode==='sail';if(!q)return labels();
+function wedge(q){if(!WG){WG=new T.Group();scene.add(WG)}while(WG.children.length){const o=WG.children[0];o.geometry.dispose();WG.remove(o)}WG.userData.lab=null;WG.visible=showW&&mode==='sail';const aN=twaNow();
  const sz=-lee,at=(a,r,y=.2)=>new T.Vector3(r*Math.cos(rad(a)),y,sz*r*Math.sin(rad(a))),mk=(tri,col,op)=>{const g=new T.BufferGeometry().setFromPoints(tri);const m=new T.Mesh(g,new T.MeshBasicMaterial({color:col,side:T.DoubleSide,transparent:true,opacity:op,depthWrite:false,fog:false}));m.renderOrder=3;WG.add(m)},sect=(a,b,r,R,col,op)=>{const n=Math.max(2,Math.ceil((b-a)/3)),t=[];for(let i=0;i<n;i++){const u=a+(b-a)*i/n,v=a+(b-a)*(i+1)/n;t.push(at(u,r),at(u,R),at(v,R),at(u,r),at(v,R),at(v,r))}mk(t,col,op)};
- const ink=dark?0xf1f1f6:0x121217;sect(0,180,8.62,8.7,ink,.4);sect(Math.max(0,q.lo-2.5),Math.min(180,q.hi+2.5),7.2,8.6,0x2fa35c,.6);
- const d=a=>at(q.twa,a,.24),n=new T.Vector3(-Math.sin(rad(q.twa)),0,sz*Math.cos(rad(q.twa))),off=(v,k)=>v.clone().addScaledVector(n,k);mk([off(d(12.6),.13),off(d(12.6),-.13),off(d(8.3),-.13),off(d(12.6),.13),off(d(8.3),-.13),off(d(8.3),.13)],ink,1);mk([off(d(8.5),.55),off(d(8.5),-.55),d(6.7)],ink,1);
- WG.userData.lab=[{w:d(12.9)},q.up||q.dn||q.lo===q.hi?`TWA ${Math.round(q.twa)}°`:`TWA ${q.lo} to ${q.hi}°`,`true wind, ${tws} kn`];labels()}
+ const ink=dark?0xf1f1f6:0x121217;sect(0,180,8.62,8.7,ink,.4);if(q)sect(Math.max(0,q.lo-2.5),Math.min(180,q.hi+2.5),7.2,8.6,0x2fa35c,.6);
+ const d=a=>at(aN,a,.24),n=new T.Vector3(-Math.sin(rad(aN)),0,sz*Math.cos(rad(aN))),off=(v,k)=>v.clone().addScaledVector(n,k);mk([off(d(12.6),.13),off(d(12.6),-.13),off(d(8.3),-.13),off(d(12.6),.13),off(d(8.3),-.13),off(d(8.3),.13)],ink,1);mk([off(d(8.5),.55),off(d(8.5),-.55),d(6.7)],ink,1);
+ WG.userData.lab=[{w:d(12.9)},!q||aSet!==null||q.up||q.dn||q.lo===q.hi?`TWA ${Math.round(aN)}°`:`TWA ${q.lo} to ${q.hi}°`,`true wind, ${tws} kn`];labels()}
 // ---------- centre of gravity: 45 mm above the waterline and 3,978 kg on the certificate; fore and aft is estimated ----------
 let CG=null;const CGB=[5.7,.045,0,3978];
 function cog(){if(!CG){const t=tex(128,128,(x,w)=>{const c=w/2,r=52;x.clearRect(0,0,w,w);x.beginPath();x.arc(c,c,r+7,0,7);x.fillStyle='#fff';x.fill();for(let i=0;i<4;i++){x.beginPath();x.moveTo(c,c);x.arc(c,c,r,i*Math.PI/2,(i+1)*Math.PI/2);x.fillStyle=i%2?'#fff':'#121217';x.fill()}x.beginPath();x.arc(c,c,r,0,7);x.lineWidth=7;x.strokeStyle='#121217';x.stroke()});CG=new T.Sprite(new T.SpriteMaterial({map:t,depthTest:false,depthWrite:false,transparent:true,fog:false}));CG.renderOrder=30;boat.add(CG)}
@@ -385,52 +393,74 @@ function cog(){if(!CG){const t=tex(128,128,(x,w)=>{const c=w/2,r=52;x.clearRect(
 let showD=!matchMedia('(max-width:820px)').matches;try{const v=localStorage.getItem('tenet-dials');if(v)showD=v==='1'}catch(e){}
 function dialsShow(){$('dials').hidden=!showD||mode!=='sail';$('dt').hidden=showD||mode!=='sail'}
 function dialsSet(on){showD=on;try{localStorage.setItem('tenet-dials',on?'1':'0')}catch(e){}dialsShow()}
-function windPanel(){$('dt').onclick=e=>{dialsSet(true);if(!e.detail)$('dx').focus({preventScroll:true})};$('dials').onclick=e=>{dialsSet(false);if(!e.detail)$('dt').focus({preventScroll:true})};$('sea').innerHTML='<option value="wind">From the wind</option>'+Object.entries(SEA).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');$('sim').onclick=()=>{sim=!sim;seaText()};$('sea').onchange=e=>{seaPick=e.target.value;seaText()};$('tws').oninput=e=>follow(+e.target.value);$('sets').onscroll=more;addEventListener('resize',more);$('sets').addEventListener('wheel',e=>{const el=$('sets');if(e.deltaY&&!e.shiftKey&&el.scrollWidth>el.clientWidth){el.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});$('sets').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=PRE.find(p=>setKey(p[1])===b.dataset.k);if(p)return preset(p,tws);wear(sets(tws).find(o=>o.k===b.dataset.k).s);setWind(tws,true);hold()};$('hideal').onclick=()=>setWind(tws,true);$('wa3').onclick=()=>{showW=!showW;$('wa3').setAttribute('aria-pressed',showW);dialsShow();windView()};$('cg').onclick=()=>{showG=!showG;cog();labels()};
- $('xo').onclick=e=>{const r=e.currentTarget.querySelector('svg').getBoundingClientRect(),k=310/r.width,x=((e.clientX-r.left)*k-26)/10,i=XW.length-1-Math.floor(((e.clientY-r.top)*k-4)/6.4);if(x<0||x>=28||i<0||i>=XW.length)return;const w=Math.max(4,XW[i]),a=35+5*Math.floor(x),c=XO[rowOf(w)][Math.floor(x)];S={main:mainAt(w,a),jib:SAILOF[c][0],fly:SAILOF[c][1]};setSails();setWind(w,true);course=a}}
+function windPanel(){$('dt').onclick=e=>{dialsSet(true);if(!e.detail)$('dx').focus({preventScroll:true})};$('dials').onclick=e=>{if(e.target.closest('#dtg'))return;dialsSet(false);if(!e.detail)$('dt').focus({preventScroll:true})};$('sea').innerHTML='<option value="wind">From the wind</option>'+Object.entries(SEA).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');$('plg').onclick=planeGo;$('sim').onclick=()=>{sim=!sim;seaText()};$('sea').onchange=e=>{seaPick=e.target.value;seaText()};$('tws').oninput=e=>follow(+e.target.value);$('twa').oninput=e=>steer(+e.target.value);$('aideal').onclick=()=>{aSet=null;setSails();setWind(tws,true);hold()};$('sets').onscroll=more;addEventListener('resize',more);$('sets').addEventListener('wheel',e=>{const el=$('sets');if(e.deltaY&&!e.shiftKey&&el.scrollWidth>el.clientWidth){el.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});$('sets').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=PRE.find(p=>setKey(p[1])===b.dataset.k);if(p)return preset(p,tws);aSet=null;wear(sets(tws).find(o=>o.k===b.dataset.k).s);setWind(tws,true);hold()};$('hideal').onclick=()=>setWind(tws,true);$('wa3').onclick=()=>{showW=!showW;$('wa3').setAttribute('aria-pressed',showW);dialsShow();windView()};$('cg').onclick=()=>{showG=!showG;cog();labels()};
+ $('xo').onclick=e=>{const r=e.currentTarget.querySelector('svg').getBoundingClientRect(),k=310/r.width,x=((e.clientX-r.left)*k-26)/10,i=XW.length-1-Math.floor(((e.clientY-r.top)*k-4)/6.4);if(x<0||x>=28||i<0||i>=XW.length)return;const w=Math.max(4,XW[i]),a=35+5*Math.floor(x),c=XO[rowOf(w)][Math.floor(x)];S={main:mainAt(w,a),jib:SAILOF[c][0],fly:SAILOF[c][1]};tws=w;aSet=course=a;const q=ideal(w);if(q&&q.up&&a<=q.twa+2)aSet=null;setSails();setWind(w,true)}}
 // ---------- water ----------
 const wg=new T.PlaneGeometry(2,2,110,110);wg.rotateX(-Math.PI/2);{const p=wg.attributes.position,f=u=>75*(.35*u+.65*u*u*u);for(let i=0;i<p.count;i++){p.setX(i,f(p.getX(i)));p.setZ(i,f(p.getZ(i)))}wg.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(p.count*3).fill(1),3))}wg.boundingSphere=new T.Sphere(new T.Vector3(),120);const water=new T.Mesh(wg,new T.MeshStandardMaterial({vertexColors:true,roughness:.62,metalness:0,transparent:true,opacity:.9,flatShading:false}));water.receiveShadow=true;scene.add(water);
 function waves(t){const p=wg.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),k=Math.min(1,Math.max(.25,(Math.hypot(x,z)-4)/9));p.setY(i,k*(.07*Math.sin(x*.7+z*.35+t)+.05*Math.sin(z*.95-x*.3+t*1.3)+.03*Math.sin(x*1.9+z*1.3-t*1.7))-.02)}p.needsUpdate=true;wg.computeVertexNormals()}
 // ---------- wind and sea simulation: a wind sea of six wave trains, and the hull follows the water under it ----------
 const SEA={flat:['Flat water',.06,2],slight:['Slight, 0.8 m',.8,3.8],moderate:['Moderate, 1.8 m',1.8,5.7],rough:['Rough, 3 m',3,7.3]};
-let sim=!matchMedia('(prefers-reduced-motion:reduce)').matches,seaPick='wind',trains=[],seaKey='',gain=0,sT=0,sD=0,was=false,streak=null,mH=0,mP=0,mR=0;
+let sim=!matchMedia('(prefers-reduced-motion:reduce)').matches,seaPick='wind',trains=[],seaA=0,seaKey='',gain=0,sT=0,sD=0,was=false,streak=null,mH=0,mP=0,mR=0;
 // significant height and peak period, m and s: growth over 90 km of open water, capped at a fully grown sea
 function seaNow(){if(SEA[seaPick])return SEA[seaPick].slice(1);const U=tws*.5144,g=9.81,X=g*9e4/(U*U);return[Math.min(.0016*Math.sqrt(X),.243)*U*U/g,Math.min(.286*Math.cbrt(X),7.14)*U/g]}
-function twaNow(){const q=ideal(tws);return q?q.twa:course}
+function twaNow(){if(aSet!==null&&mode!=='crew')return aSet;const q=ideal(tws);return q?q.twa:course}
 // boat speed, m/s: the target speed, or a rough figure for sets that are not on the chart
 const pace=a=>.5144*(ideal(tws)?speedAt(tws,a):Math.max(1.5,Math.min(a<60?6.8:a<120?9:tws>20?13:8.5,tws*(a<60?.62:a<120?.75:.6))));
-function seaBuild(){const[H,Tp]=seaNow(),w0=2*Math.PI/Tp,m0=H*H/16,a=rad(twaNow());trains=[[.82,.14,-16],[.95,.27,9],[1.06,.25,-5],[1.27,.17,24],[1.6,.1,-33],[2.1,.07,38]].map(([f,v,d],i)=>{const w=w0*f,b=a+rad(d);return{a:Math.sqrt(2*m0*v),k:w*w/9.81,w,x:-Math.cos(b),z:lee*Math.sin(b),p:i*2.4,c:0}})}
+function seaBuild(){const[H,Tp]=seaNow(),w0=2*Math.PI/Tp,m0=H*H/16,a=seaA;trains=[[.82,.14,-16],[.95,.27,9],[1.06,.25,-5],[1.27,.17,24],[1.6,.1,-33],[2.1,.07,38]].map(([f,v,d],i)=>{const w=w0*f,b=a+rad(d);return{a:Math.sqrt(2*m0*v),k:w*w/9.81,w,d:rad(d),x:-Math.cos(b),z:Math.sin(b),c:i*2.4}})}
 function elev(x,z){let y=0;for(const q of trains){const s=Math.sin(q.k*(q.x*x+q.z*z)+q.c);y+=q.a*(s+.18*(s*s-.5))}return y*gain}
 // fine ripples on top of the waves: a tiling normal map that drifts past
 let rip=null;
 function ripples(on){const m=water.material;if(on&&!rip){const N=256,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),d=x.createImageData(N,N),w=[[3,1,.5],[2,-3,.45],[5,2,.4],[-4,5,.35],[7,-3,.3],[6,8,.22],[-11,4,.18],[9,-12,.13],[15,7,.1]];for(let j=0;j<N;j++)for(let i=0;i<N;i++){let a=0,b=0;w.forEach(([p,q,h],n)=>{const k=Math.cos(2*Math.PI*(p*i+q*j)/N+n*1.7)*h/Math.hypot(p,q);a+=k*p;b+=k*q});const l=Math.hypot(a,b,2.2),o=(j*N+i)*4;d.data.set([127.5-a/l*127,127.5+b/l*127,2.2/l*127+128,255],o)}x.putImageData(d,0,0);
   rip=new T.CanvasTexture(c);rip.wrapS=rip.wrapT=T.RepeatWrapping;rip.anisotropy=8;const p=wg.attributes.position,u=wg.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,p.getX(i)/7,-p.getZ(i)/7);u.needsUpdate=true}
  m.normalMap=on?rip:null;m.roughness=on?.58:.62;m.opacity=on?.95:.9;m.needsUpdate=true}
+// ---------- planing and surfing ----------
+// Savitsky's formula for planing hulls, for 4,150 kg with crew, 2.5 m of working beam and the weight 4.2 m ahead of the transom.
+// By boat speed in knots: share of the weight carried by the speed, bow-up trim (degrees), wetted length and rise (m)
+const PLS=[[8, 0.06], [9, 0.08], [10, 0.11], [11, 0.13], [12, 0.16], [13, 0.19], [14, 0.23], [16, 0.31], [18, 0.4], [20, 0.49], [22, 0.57], [24, 0.63]],PLT=[[8, 0.0], [9, 0.06], [10, 0.12], [11, 0.19], [12, 0.27], [13, 0.35], [14, 0.44], [16, 0.61], [18, 0.73], [20, 0.77], [22, 0.73], [24, 0.63]],PLW=[[8, 9.8], [9, 9.8], [10, 9.8], [11, 9.8], [12, 9.8], [13, 9.8], [14, 9.8], [16, 9.1], [18, 8.4], [20, 7.8], [22, 7.4], [24, 7.1]],PLR=[[8, 0.0], [9, 0.001], [10, 0.002], [11, 0.004], [12, 0.006], [13, 0.01], [14, 0.015], [16, 0.029], [18, 0.048], [20, 0.07], [22, 0.092], [24, 0.111]];
+let vS=0,vM=0,plT=0,spray=null;
+const kLin=(t,k)=>k<=t[0][0]?t[0][1]:k>=t[t.length-1][0]?t[t.length-1][1]:lin(t,k),lifted=v=>v<4.1?Math.max(0,.06*(v-2)/2.1):kLin(PLS,v/.5144);
+// Speed now: the slope of the wave under the hull pushes her on or holds her back; drag pulls her back towards the target.
+// Over time the average stays at the target speed
+function surf(dt,v0,a){const f=Math.max(0,Math.min(1,(a-95)/35));if(!vM)vM=v0;const n=v0+vS,slope=Math.tan(mP/.85);// gusts and lulls of about 15%, over 10 to 40 s
+ const gu=f*v0*.13*(Math.sin(sT*.16)+.7*Math.sin(sT*.37+1.3)+.4*Math.sin(sT*.61+4));vS+=(-9.81*slope*f-(.36-.3*lifted(n))*(vS-gu))*dt;vS=Math.max(-.28*v0,Math.min(4.4,vS*(f?1:.95)));
+ vM+=(v0+vS-vM)*Math.min(1,dt/25);return Math.max(.6*v0,v0+vS-Math.max(-.5,Math.min(1.5,vM-v0)))}
+// spray thrown out from where the hull meets the water, on both sides
+function sprayStep(dt,v,P){const N=3600;if(!spray){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(N*3).fill(-60),3));const m=tex(64,64,(x,w)=>{const q=x.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);q.addColorStop(0,'rgba(255,255,255,1)');q.addColorStop(.25,'rgba(255,255,255,.62)');q.addColorStop(.6,'rgba(255,255,255,.16)');q.addColorStop(1,'rgba(255,255,255,0)');x.clearRect(0,0,w,w);x.fillStyle=q;x.fillRect(0,0,w,w)});
+  spray=new T.Points(g,new T.PointsMaterial({map:m,size:.62,transparent:true,opacity:.2,depthWrite:false,fog:false}));spray.frustumCulled=false;spray.renderOrder=4;spray.userData={q:Array.from({length:N},()=>({y:-60})),i:0,e:0};scene.add(spray)}
+ const u=spray.userData,p=spray.geometry.attributes.position.array;spray.visible=true;spray.material.color.set(dark?'#b9c4d4':'#ffffff');u.e=Math.min(400,u.e+dt*(P>.05?900+5200*P:0));const x0=-5.1+kLin(PLW,v/.5144);
+ for(;u.e>1;u.e--){const sd=Math.random()<.5?-1:1,t=Math.random()**1.4,x=x0-t*4.2,s=Math.max(.6,Math.min(10,5.2-x)),q=u.q[u.i=(u.i+1)%N],h=1-.65*t,z=(beam(s)*(sd===lee?.96:.96*(1-.021*heel))+.02)*sd;q.x=x;q.z=z;q.y=elev(x,z)+.04;q.u=-v*(.45+.3*Math.random());q.w=sd*(.8+3*P*Math.random())*h;q.v=(.9+3.6*P*Math.random()**1.4)*h}
+ u.q.forEach((q,i)=>{if(q.y>-50){q.v-=9.81*dt;q.x+=q.u*dt;q.y+=q.v*dt;q.z+=q.w*dt;if(q.v<0&&q.y<elev(q.x,q.z))q.y=-60}p[i*3]=q.x;p[i*3+1]=q.y;p[i*3+2]=q.z});spray.geometry.attributes.position.needsUpdate=true}
+// the readout over the picture
+function planeText(dt,v,show){const o=$('pln');if(o.hidden===show)o.hidden=!show;if(!show||(plT-=dt)>0)return;plT=.3;const l=lifted(v);$('plv').textContent=(v/.5144).toFixed(1)+' kn now';$('plm').textContent=l>=.395?'Planing':l>=.11?'Semi-planing':'Not planing';$('pls').textContent=`${Math.round(l*100)}% lifted by speed`}
 function simStep(dt){const on=sim&&mode==='sail';
- if(!on){if(was){was=false;gain=0;ripples(false);wg.attributes.color.array.fill(1);wg.attributes.color.needsUpdate=true;waves(0);if(streak)streak.visible=false;wedge(ideal(tws))}flowStep(dt,false,0);return null}
+ if(!on){if(was){was=false;gain=0;ripples(false);wg.attributes.color.array.fill(1);wg.attributes.color.needsUpdate=true;waves(0);if(streak)streak.visible=false;if(spray)spray.visible=false;vS=vM=0;planeText(0,0,false);wedge(ideal(tws))}flowStep(dt,false,0);return null}
  if(!was){was=true;ripples(true);seaKey='';gain=mH=mP=mR=0}
  // a new wind or sea state lets the old waves die down before the new ones build
- const key=[tws,seaPick,lee,Math.round(twaNow())].join();if(key!==seaKey){gain=Math.max(0,gain-dt*4);if(gain===0){seaKey=key;seaBuild()}}else gain=Math.min(1,gain+dt*.9);
- const a=twaNow(),v=S.main||S.jib||S.fly?pace(a):.2;sT+=dt;sD+=v*dt;for(const q of trains)q.c=(q.k*q.x*sD-q.w*sT+q.p)%(2*Math.PI);
- const[H]=seaNow(),nm=wg.attributes.normal.array;rip.offset.x=sD/7%1;rip.offset.y=sT*.05%1;water.material.normalScale.setScalar(Math.min(.75,.25+tws*.02));const p=wg.attributes.position.array,c=wg.attributes.color.array,cap=Math.max(0,Math.min(1,(tws-10)/14))*Math.min(1,H/.7),glow=dark?7:1.7,ws=Math.min(1,v/4);
- for(let i=0;i<p.length;i+=3){const x=p[i],z=p[i+2],y=elev(x,z),X=x+sD;p[i+1]=y+.018*Math.sin(X*2.1+z*1.4-sT*3)-.02;
+ const wA=lee*rad(twaNow()),sw=Math.atan2(Math.sin(wA-seaA),Math.cos(wA-seaA));if(!seaKey)seaA=wA;else if(Math.abs(sw)>.001){seaA+=sw*Math.min(1,dt*2.5);for(const q of trains){q.x=-Math.cos(seaA+q.d);q.z=Math.sin(seaA+q.d)}}
+ const key=[tws,seaPick].join();if(key!==seaKey){gain=Math.max(0,gain-dt*4);if(gain===0){seaKey=key;seaBuild()}}else gain=Math.min(1,gain+dt*.9);
+ const a=twaNow(),up0=S.main||S.jib||S.fly,v0=up0?pace(a):.2;if(!up0)vS=vM=0;const v=up0?surf(dt,v0,a):v0,lf=lifted(v),P=Math.max(0,Math.min(1,(lf-.09)/.3)),wx=-5.1+kLin(PLW,v/.5144);sT+=dt;sD+=v*dt;for(const q of trains)q.c=(q.c+(q.k*q.x*v-q.w)*dt)%(2*Math.PI);
+ const[H]=seaNow(),nm=wg.attributes.normal.array;rip.offset.x=sD/7%1;rip.offset.y=sT*.05%1;water.material.normalScale.setScalar(Math.min(.75,.25+tws*.02));const p=wg.attributes.position.array,c=wg.attributes.color.array,cap=Math.max(0,Math.min(1,(tws-10)/14))*Math.min(1,H/.7),glow=dark?7:.62,ws=Math.min(1,v/4);
+ for(let i=0;i<p.length;i+=3){const x=p[i],z=p[i+2],X=x+sD;let y=elev(x,z);if(P&&x<-4.3&&z<3&&z>-3){const l=-x-4.3,b=Math.exp(-z*z/1.6);y+=P*b*(.26*Math.exp(-(((l-5)/1.8)**2))-.2*Math.exp(-(((l-.8)/1.2)**2)))}p[i+1]=y+.018*Math.sin(X*2.1+z*1.4-sT*3)-.02;
   let f=0;if(cap){const n=.5+.5*Math.sin(X*1.3+z*.7-sT)*Math.sin(z*1.9-X*.4+sT*.6);f=Math.max(0,Math.min(1,(y/(H*.5+.01)-1.02+.55*n)*2.4))*cap}
-  if(x<-4.3){const l=-x-4.3,e=1.15+l*.1-Math.abs(z);if(e>0)f=Math.max(f,Math.min(1,e*1.6)*Math.exp(-l/13)*ws*(.5+.35*Math.sin(X*3.1+z*5)*Math.sin(z*7-X*1.7)))}
-  else if(x<5.4){const e=Math.abs(z)-1.7*Math.sqrt(Math.max(0,Math.min(1,(5.4-x)/5)));if(e>-.3&&e<.5)f=Math.max(f,.45*ws*ws*(.6+.4*Math.sin(X*4+z*3)))}
-  const sh=Math.max(.16,Math.min(1.1,.45+.3*y/(H*.5+.05)+1.25*(nm[i]*.45-nm[i+2]*.75)));c[i]=sh*(1-f)*.86+f*(.8+glow);c[i+1]=sh*(1-f)+f*(.8+glow*.9);c[i+2]=sh*(1-f)*1.05+f*(.8+glow*.8)}
+  if(x<-4.3){const l=-x-4.3,e=1.15+.35*P+l*.1-Math.abs(z);if(e>0)f=Math.max(f,Math.min(1,e*1.6)*(1-.35*P)*Math.exp(-l/(13+20*P))*ws*(.5+.06*P+(.35+.1*P)*Math.sin(X*3.1+z*5)*Math.sin(z*7-X*1.7)))}
+  else if(x<5.4){const e=Math.abs(z)-1.7*Math.sqrt(Math.max(0,Math.min(1,(5.4-x)/5)));if(e>-.3&&e<.5)f=Math.max(f,(x>wx+.3?1-P:1)*.45*ws*ws*(.6+.4*Math.sin(X*4+z*3)));if(P&&x<wx&&e>-.3&&e<.3+.35*(wx-x))f=Math.max(f,P*(.34+.36*Math.sin(X*3.3+z*4)*Math.sin(z*5-X)))}
+  f*=.85;const sh=Math.max(.16,Math.min(1.1,.45+.3*y/(H*.5+.05)+1.25*(nm[i]*.45-nm[i+2]*.75)));c[i]=sh*(1-f)*.86+f*(.8+glow);c[i+1]=sh*(1-f)+f*(.8+glow*.9);c[i+2]=sh*(1-f)*1.05+f*(.8+glow*.8)}
  wg.attributes.position.needsUpdate=wg.attributes.color.needsUpdate=true;wg.computeVertexNormals();
  // hull: mean height, fore and aft slope and side slope of the water along the waterline
  let h=0,s1=0,s2=0,r1=0;for(const x of[-4.5,-3,-1.5,0,1.5,3,4.5]){const l=elev(x,-1),o=elev(x,1);h+=(l+o)/14;s1+=x*(l+o)/2;s2+=x*x;r1+=(o-l)/14}
  const u=Math.min(1,dt*5),dn=Math.max(0,(a-125)/45)*Math.min(1,tws/20);mH+=(h-mH)*u;mP+=(Math.atan(s1/s2)*.85-mP)*u;mR+=(-Math.atan(r1)*.6+gain*rad(dn*3.2)*Math.sin(sT*1.9)+gain*lee*rad(Math.min(1.8,tws*.07))*Math.sin(sT*.55)*Math.sin(sT*.23+1)-mR)*u;
  // the wind marks ride on the water
  if(WG&&WG.visible){for(const o of WG.children){const g=o.geometry.attributes.position;for(let i=0;i<g.count;i++)g.setY(i,elev(g.getX(i),g.getZ(i))+.16);g.needsUpdate=true;o.frustumCulled=false}const l=WG.userData.lab;if(l)l[0].w.y=elev(l[0].w.x,l[0].w.z)+.3}
- blow(dt,a,v);flowStep(dt,true,v);return[mH*flQ,mP*flQ,mR*flQ]}
+ sprayStep(dt,v,P);planeText(dt,v,!!up0&&v0>4.6&&a>90&&cam.position.y>0);const k=v/.5144;
+ blow(dt,a,v);flowStep(dt,true,v0);return[(mH+kLin(PLR,k))*flQ,(mP+rad(kLin(PLT,k)))*flQ,mR*flQ]}
 // streaks drift with the wind felt on board
 function blow(dt,a,v){const N=150;if(!streak){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(N*6),3));g.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(N*8),4));streak=new T.LineSegments(g,new T.LineBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,fog:false}));streak.frustumCulled=false;streak.renderOrder=5;streak.userData.q=Array.from({length:N},(_,i)=>({x:Math.random()*34-17,y:.8+15*Math.random(),z:Math.random()*30-15,l:Math.random()}));scene.add(streak)}
  streak.visible=true;const U=tws*.5144,A=rad(a),vx=-U*Math.cos(A)-v,vz=lee*U*Math.sin(A),m=Math.hypot(vx,vz)||1,L=.35+m*.11,P=streak.geometry.attributes.position.array,K=streak.geometry.attributes.color.array,rgb=dark?[.8,.87,1]:[.1,.22,.36],op=Math.min(.75,.22+tws*.017),n=Math.round(N*Math.min(1,.3+tws/32));
  streak.userData.q.forEach((q,i)=>{q.x+=vx*dt*.6;q.z+=vz*dt*.6;q.l+=dt*.45;if(q.l>1||Math.abs(q.x)>19||Math.abs(q.z)>17){q.l=0;q.x=Math.random()*34-17-vx*.5;q.z=Math.random()*30-15-vz*.5;q.y=.8+15*Math.random()}
   const y=q.y+mH*.3+.12*Math.sin(sT*1.3+i);P.set([q.x,y,q.z,q.x-vx/m*L,y,q.z-vz/m*L],i*6);const e=i<n?op*Math.sin(Math.PI*q.l):0;K.set([...rgb,e,...rgb,0],i*8)});
  streak.geometry.attributes.position.needsUpdate=streak.geometry.attributes.color.needsUpdate=true}
-function seaText(){$('sim').setAttribute('aria-checked',sim);$('seabox').hidden=!sim;if(!sim)return;const[H,Tp]=seaNow();$('seat').textContent=seaPick==='flat'?'No waves to speak of.':`Waves of about ${H.toFixed(1)} m, one every ${Tp.toFixed(1)} s, coming with the wind.`}
+const planeGo=()=>{aSet=null;const w=28,b=sets(w).filter(q=>q.s.fly).map(q=>{S={...q.s};tws=w;return[pace(twaNow()),q.s]}).sort((x,y)=>y[0]-x[0])[0];S={main:'',jib:'',fly:''};wear(b[1]);seaPick='wind';$('sea').value='wind';setWind(w,true);hold();seaText();if(innerWidth<=820)drawer(0);if(cam.position.y<.5)go(HOME.sail)};
+function seaText(){$('sim').setAttribute('aria-checked',sim);$('seabox').hidden=$('a-sea').hidden=!sim;if(!sim)return;const[H,Tp]=seaNow();$('seav').textContent=seaPick==='flat'?'flat':H.toFixed(1)+' m';$('seat').textContent=seaPick==='flat'?'No waves to speak of.':`Waves of about ${H.toFixed(1)} m, one every ${Tp.toFixed(1)} s, coming with the wind.`}
 // ---------- water flow below the waterline, shown while the simulation runs and the view is under water ----------
 // Potential flow: source panels on the wetted hull with their mirror image above the surface, line sources for the
 // thickness of the keel and rudders, and a lifting line with trailing vortices for their side force. No friction.
@@ -624,13 +654,14 @@ function wiring(){const top=[4.85,15.2,0],mb=[4.1,1.6,0],pb=[4.09,-.3,0],uf=[3.8
  COMP.forEach((c,i)=>{const[n,,s,y,z,l,h,w,u]=c,m=()=>M(HUE[u],.45,0,{emissive:HUE[u],emissiveIntensity:.12,transparent:true}),mat=m();c.m=[];for(const zz of n.startsWith('Multigraphics')?[z,-z]:[z]){const o=new T.Mesh(new T.BoxGeometry(l,h,w),mat);o.position.copy(V(s,y,zz));if(c[10])o.rotation.y=c[10];o.userData.c=i;o.renderOrder=11;G.wire.add(o);c.m.push(o)}});
  battBox(G.wire);G.wire.visible=false;
  $('wk').innerHTML=Object.entries(KIND).map(([k,v])=>`<button id="wk-${k}" aria-pressed="true"><i style="background:${v[1]}"></i>${v[0]}</button>`).join('');for(const k in KIND)$('wk-'+k).onclick=e=>{WR[k].visible=!WR[k].visible;$('wk-'+k).setAttribute('aria-pressed',WR[k].visible)};
- $('wa').innerHTML=`<button id="wa-all" aria-pressed="true">Whole boat</button>`+Object.entries(AREA).map(([k,v])=>`<button id="wa-${k}" aria-pressed="false">${v[0]}</button>`).join('');$('wa-all').onclick=()=>pick(null,-1,1);for(const k in AREA)$('wa-'+k).onclick=()=>pick(k,-1,1);
- $('wl').onclick=e=>{const b=e.target.closest('button');if(b){const i=+b.dataset.c;pick(COMP[i][1],i===WS?-1:i,COMP[i][1]!==WA)}};
+$('wl').onclick=e=>{const g=e.target.closest('summary'),b=e.target.closest('button');if(g){e.preventDefault();const k=g.dataset.g;pick(k===WA?null:k,-1,1)}else if(b){const i=+b.dataset.c;pick(COMP[i][1],i===WS?-1:i,COMP[i][1]!==WA)}};
  // tap a part in the picture
  let dn=null;const el=ren.domElement,ray=new T.Raycaster();el.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);el.addEventListener('pointerup',e=>{if(mode!=='wire'||!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;const b=el.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);const h=ray.intersectObjects(COMP.flatMap(c=>c.m))[0];if(h){const i=h.object.userData.c;pick(COMP[i][1],i,false)}})}
-function pick(a,i,move){WA=a;WS=i;for(const k of['all',...Object.keys(AREA)])$('wa-'+k).setAttribute('aria-pressed',k===(a||'all'));
+// a list folded into groups, with the chosen group open
+function groups(id,html){const o=$(id),f=o.contains(document.activeElement)&&document.activeElement.id;o.innerHTML=html;if(f&&$(f))$(f).focus({preventScroll:true})}
+function pick(a,i,move){WA=a;WS=i;
  COMP.forEach((c,j)=>{const m=c.m[0].material;m.emissiveIntensity=j===i?.75:.12;m.opacity=a&&c[1]!==a?.3:1});
- $('wl').innerHTML=Object.entries(AREA).filter(([k])=>!a||k===a).map(([k,v])=>`<h3>${v[0]}</h3>`+COMP.map((c,j)=>c[1]===k?`<button id="wc${j}" data-c="${j}" aria-pressed="${j===i}">${c[0]}<small>${c[9]}</small></button>`:'').join('')).join('');
+ groups('wl',Object.entries(AREA).map(([k,v])=>`<details${k===a?' open':''}><summary id="wg-${k}" data-g="${k}">${v[0]}<span class="v">${COMP.filter(c=>c[1]===k).length}</span></summary>`+COMP.map((c,j)=>c[1]===k?`<button id="wc${j}" data-c="${j}" aria-pressed="${j===i}">${c[0]}<small>${c[9]}</small></button>`:'').join('')+'</details>').join(''));if(i>=0&&!move)$('wc'+i).scrollIntoView({block:'nearest'});
  if(PW.on){PW.sig='';powLook()}else labels();if(move)go(a?AREA[a][1]:HOME.wire)}
 // ---------- power: battery level hour by hour from the loads that are on and the charging that is available ----------
 // watts are typical figures, not measured on Tenet, and can be edited on the page. Battery: 140 Ah lithium at 12.8 V
@@ -664,7 +695,7 @@ function powText(){const R=PW.run,A=R.avg/VB,el=(i,t)=>$(i).textContent=t,by=PW.
  else if(R.flat>0){b=`Flat after ${hm(R.flat/12)}`;n=PW.efoy||PW.sol?`${by} can’t keep up on ${PW.efoy&&PW.sol?'their':'its'} own.`:'No charging is switched on.'}
  else{b='No engine needed';n=`${by} cover${PW.efoy&&PW.sol?'':'s'} what you use.`}
  el('pwb',b);el('pwn',n);$('pwi').innerHTML=[['Average use',`${Math.round(R.avg)} W`],['In a day',`${Math.round(A*24)} Ah`],[`Battery alone, ${PW.hi} to ${PW.lo}%`,A?hm((PW.hi-PW.lo)/100*CAP/A):'–'],...(PW.efoy?[['EFOY runs',`${R.efh.toFixed(1)} h a day`],['Methanol',`${(R.efh*EFW/1000*.9).toFixed(1)} l a day`]]:[]),...(PW.sol?[['From the sun',`${Math.round(R.solWh/VB)} Ah a day`]]:[])].map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('');
- el('pwlov',PW.lo+'%');el('pwhiv',PW.hi+'%');for(const k of['efoy','eng','sol'])$('pw-'+k).setAttribute('aria-pressed',PW[k]);$('pwampr').hidden=!PW.eng;$('pwpanr').hidden=!PW.sol}
+ el('chv',[PW.efoy&&'EFOY',PW.eng&&'engine',PW.sol&&'solar'].filter(Boolean).join(', ')||'none');el('pwlov',PW.lo+'%');el('pwhiv',PW.hi+'%');for(const k of['efoy','eng','sol'])$('pw-'+k).setAttribute('aria-pressed',PW[k]);$('pwampr').hidden=!PW.eng;$('pwpanr').hidden=!PW.sol}
 function powChart(){const R=PW.run,X=i=>28+i/PN*284,Y=c=>8+(100-c)*1.0;let o='';let a=-1;for(let i=0;i<=PN;i++){const d=i<PN&&dark24((12+i/12)%24);if(d&&a<0)a=i;if(!d&&a>=0){o+=`<rect x="${X(a).toFixed(1)}" y="8" width="${(X(i)-X(a)).toFixed(1)}" height="100" class="nt"/>`;a=-1}}
  for(const y of[0,50,100])o+=`<path d="M28 ${Y(y)}h284" class="gr"/><text x="24" y="${Y(y)+4}" text-anchor="end">${y}</text>`;
  let p='';for(let i=0;i<PN;i+=2)p+=`${i?'L':'M'}${X(i).toFixed(1)} ${Y(R.soc[i]).toFixed(1)}`;o+=`<path d="M28 ${Y(PW.lo)}h284" class="th"/><path d="${p}" class="ln"/>`;
@@ -797,12 +828,11 @@ function safety(){SF=SAFE();const g0=G.safe;
  // context: the tiller, which the glass deck would hide
  {const m=M('#565b68',.6);const t=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([V(9.95,.66,0),V(9.6,.78,0),V(9.15,1.02,0),V(8.7,1.14,0),V(8.3,1.17,0)],false,'catmullrom',.5),40,.024,10),m);G.safe.add(t)}
  G.safe.visible=false;
- $('na').innerHTML=`<button id="na-all" aria-pressed="true">Everything</button>`+Object.entries(NEED).map(([k,v])=>`<button id="na-${k}" aria-pressed="false"><i style="background:${v[1]}"></i>${v[0]}</button>`).join('');$('na-all').onclick=()=>pickS(null,-1,1);for(const k in NEED)$('na-'+k).onclick=()=>pickS(k,-1,1);
- $('nl').onclick=e=>{const b=e.target.closest('button');if(b){const i=+b.dataset.f;pickS(SF[i][1],i===NS?-1:i,SF[i][1]!==NA)}};
+$('nl').onclick=e=>{const g=e.target.closest('summary'),b=e.target.closest('button');if(g){e.preventDefault();const k=g.dataset.g;pickS(k===NA?null:k,-1,1)}else if(b){const i=+b.dataset.f;pickS(SF[i][1],i===NS?-1:i,SF[i][1]!==NA)}};
  let dn=null;const el=ren.domElement,ray=new T.Raycaster();el.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);el.addEventListener('pointerup',e=>{if(mode!=='safe'||!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;const b=el.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);const h=ray.intersectObjects(G.safe.children,true).find(q=>q.object.userData.f!=null&&(!NA||SF[q.object.userData.f][1]===NA))||ray.intersectObjects(G.safe.children,true).find(q=>q.object.userData.f!=null);if(h){const i=h.object.userData.f;pickS(SF[i][1],i,false)}})}
-function pickS(a,i,move){NA=a;NS=i;for(const k of['all',...Object.keys(NEED)])$('na-'+k).setAttribute('aria-pressed',k===(a||'all'));
+function pickS(a,i,move){NA=a;NS=i;
  SF.forEach((c,j)=>c.m.forEach(m=>{const off=a&&c[1]!==a||i>=0&&j!==i;m.opacity=a&&c[1]!==a?.1:off?.45:1;m.depthWrite=m.opacity===1;m.emissive.set(m.userData.glow||m.color);m.emissiveIntensity=j===i?.45:.12}));
- $('nl').innerHTML=Object.entries(NEED).filter(([k])=>!a||k===a).map(([k,v])=>`<h3>${v[0]}</h3>`+SF.map((c,j)=>c[1]===k?`<button id="nf${j}" data-f="${j}" aria-pressed="${j===i}">${c[0]}<small>${c[2]}${c[3]?'. '+c[3]:''}</small></button>`:'').join('')).join('');
+ groups('nl',Object.entries(NEED).map(([k,v])=>`<details${k===a?' open':''}><summary id="ng-${k}" data-g="${k}"><i style="background:${v[1]}"></i><span>${v[0]}</span><span class="v">${SF.filter(c=>c[1]===k).length}</span></summary>`+SF.map((c,j)=>c[1]===k?`<button id="nf${j}" data-f="${j}" aria-pressed="${j===i}">${c[0]}<small>${c[2]}${c[3]?'. '+c[3]:''}</small></button>`:'').join('')+'</details>').join(''));if(i>=0&&!move)$('nf'+i).scrollIntoView({block:'nearest'});
  labels();if(move)go(a?NEED[a][2]:HOME.safe)}
 let seatY=()=>1;
 let fly=null;const VIEW={Port:[0,6.4,-39,0,6.4,0],Bow:[39,7,-.01,0,6.4,0],Stern:[-39,7.5,-.01,0,6.4,0],Top:[-.01,34,0,-.2,0,0],Quarter:[21,9.5,-33,-.1,6.7,0],Underwater:[2.4,-3,-10.5,-2.1,-.8,0],Propeller:[-5,-1.6,-3.1,-2.8,-.85,0],Masthead:[2.6,16.2,-2.6,.12,15.72,0],Deck:[-8.4,5.4,-7,-1.6,1.1,0]};
@@ -825,10 +855,13 @@ function drawerInit(){const H=$('head');let block=false;
  addEventListener('pointerup',end);addEventListener('pointercancel',end);H.addEventListener('click',e=>{if(block){e.stopPropagation();e.preventDefault()}},true);
  $('grab').onclick=()=>drawer(snap?0:1);$('grab').onkeydown=e=>{const n=e.key==='ArrowUp'?1:e.key==='ArrowDown'?-1:0;if(n){e.preventDefault();drawer(Math.max(0,Math.min(2,snap+n)))}};
  const fit=()=>{if(!drag)drawer(snap)};addEventListener('resize',fit);small.addEventListener('change',fit);if(document.fonts)document.fonts.ready.then(fit);fit()}
+// folded sections stay as they were left
+function accInit(){let o={};try{o=JSON.parse(localStorage.getItem('tenet-open'))||{}}catch(e){}
+ for(const d of document.querySelectorAll('details[id]')){if(o[d.id])d.open=true;d.addEventListener('toggle',()=>{o[d.id]=d.open;try{localStorage.setItem('tenet-open',JSON.stringify(o))}catch(e){}})}}
 function setMode(m,now){mode=m;for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-selected',b.dataset.t===m);for(const k of['sail','size','inside','wire','safe'])$('p-'+k).hidden=k!==m;
  const sf=m==='safe',wi=m==='wire'||sf,x=m==='inside'||wi;for(const g of[G.hull,G.deck])g.traverse(o=>{if(o.material){o.material.transparent=x;o.material.opacity=sf?(g===G.deck?.17:.07):wi?.035:x?.05:1;o.material.depthWrite=!x;o.material.needsUpdate=true;o.castShadow=!x&&o.material!==mDeck}});
  G.inside.visible=x;G.dims.visible=m==='size';G.sails.visible=!x;G.rig.visible=!x||wi&&!sf;G.wire.visible=wi&&!sf;G.safe.visible=sf;G.rig.traverse(o=>{if(o.material){o.material.transparent=wi;o.material.opacity=wi?.22:1;o.material.depthWrite=!wi;o.material.needsUpdate=true}});G.inside.traverse(o=>{if(/tank|ballast|Inspection|battery|^Engine$/i.test(o.name)&&o.material){const f=wi?(/battery/.test(o.name)?0:sf&&/ballast/.test(o.name)?.3:.13):1;o.visible=f>0;o.material.transparent=f<1;o.material.opacity=f;o.material.depthWrite=f===1;o.material.needsUpdate=true}});if(sf)pickS(NA,NS,false);else if(wi)pick(WA,WS,false);G.gear.visible=!x||sf;for(const o of G.gear.children)if(o.name==='Rescue sling'||o.name==='Throwline')o.visible=!sf;water.visible=m==='sail';dialsShow();windView();go(HOME[m],now)}
-function init(){drawerInit();build();wiring();powPanel();lampsInit();seaText();safety();windPanel();$('wait').remove();
+function init(){drawerInit();build();wiring();powPanel();lampsInit();seaText();accInit();safety();windPanel();$('wait').remove();
  const opt=(o,none)=>`<option value="">${none}</option>`+Object.entries(o).map(([k,q])=>`<option value="${k}">${q.n}, ${q.a.toFixed(1)} m²</option>`).join('');$('s-main').innerHTML=opt(MAIN,'Down');$('s-jib').innerHTML=opt(JIB,'None');$('s-fly').innerHTML=opt(FLY,'None');
  $('views').innerHTML=Object.keys(VIEW).map(k=>`<button id="v-${k}" data-v="${k}">${k}</button>`).join('');
  $('dims').innerHTML=[['Length overall','10.313 m'],['Maximum beam','3.232 m'],['Draft','1.991 m'],['Displacement','3,978 kg'],['Height above water','about 15.2 m'],['Mainsail P × E','12.380 × 4.370 m'],['Foretriangle I × J','12.785 × 3.920 m'],['Spinnaker hoist ISP','14.090 m'],['Bowsprit tack to mast','5.450 m'],['Freeboard forward','1.202 m'],['Freeboard aft','0.910 m'],['Righting moment','112.2 kg·m'],['Limit of positive stability','115.8°'],['Stability index','116.0']].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
@@ -836,7 +869,7 @@ function init(){drawerInit();build();wiring();powPanel();lampsInit();seaText();s
 
  for(const k of['main','jib','fly'])$('s-'+k).onchange=e=>{S[k]=e.target.value;if(k==='fly'&&S.fly==='JTA'&&!S.jib)S.jib='J2B';if(k==='jib'&&S.jib==='STO')S.main='M2R2';setSails();setWind(tws,true);hold()};
  $('heel').oninput=e=>{heel=+e.target.value;windView()};$('tack').onclick=()=>{lee=-lee;setSails();windView()};const menu=o=>{$('views').hidden=!o;$('vb').setAttribute('aria-expanded',o)};$('vb').onclick=()=>menu($('views').hidden);$('views').onclick=e=>{const v=VIEW[e.target.dataset.v];if(v){go(v);menu(false);$('vb').focus({preventScroll:true})}};addEventListener('pointerdown',e=>{if(!e.target.closest('#tools'))menu(false)});addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('views').hidden){menu(false);$('vb').focus()}});
- for(const k of['na','wa'])$(k).addEventListener('click',()=>requestAnimationFrame(()=>{const b=$(k).querySelector('[aria-pressed=true]');if(b)$(k).scrollLeft=b.offsetLeft-$(k).offsetLeft-40}));$('tabs').onclick=e=>{if(e.target.dataset.t){setMode(e.target.dataset.t);panel.scrollTop=0;if(!snap)drawer(1)}};
+ $('tabs').onclick=e=>{if(e.target.dataset.t){setMode(e.target.dataset.t);panel.scrollTop=0;if(!snap)drawer(1)}};
 ctl.addEventListener('start',()=>fly=null);
  theme();const size=()=>{const w=stage.clientWidth,h=stage.clientHeight;ren.setSize(w,h);cam.aspect=w/h;frame()};const ro=new ResizeObserver(()=>{if(!stage.clientHeight)return;size();ren.render(scene,cam);if(!drag)labels()});ro.observe(stage);size();setSails();waves(0);setMode('sail',true);setWind(tws,true);boat.rotation.x=lee*rad(heel);
  let hx=boat.rotation.x;const ck=new T.Clock(),q=new T.Vector3();(function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,ck.getDelta()),t=ck.elapsedTime;if(fly){fly.t=Math.min(1,fly.t+dt*1.4);const k=fly.t<.5?2*fly.t**2:1-(-2*fly.t+2)**2/2;cam.position.lerpVectors(fly.a,fly.b,k);ctl.target.lerpVectors(fly.c,fly.d,k);if(fly.t===1)fly=null}
