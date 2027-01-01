@@ -1,0 +1,10 @@
+{
+ "items": {
+  "raft4": {
+   "needs": true
+  },
+  "raft8": {
+   "season": 2027
+  }
+ }
+}
